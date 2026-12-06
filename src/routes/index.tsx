@@ -1,77 +1,47 @@
-import { createFileRoute } from "@tanstack/react-router";
-import Search from "@/components/search";
-import type { WatchItem } from "@/components/watch-card";
+import { useLiveQuery } from "@tanstack/react-db";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import Header from "@/components/Header";
+import { Button } from "@/components/ui/button";
 import WatchCard from "@/components/watch-card";
+import { watchlistCollection } from "@/db";
 
-export const Route = createFileRoute("/")({ component: App });
+export const Route = createFileRoute("/")({ component: Index, ssr: false });
 
-const items: WatchItem[] = [
-	{
-		id: "1",
-		title: "Breaking Bad",
-		poster: "https://picsum.photos/200/300",
-		type: "series",
-		year: 2008,
-		rating: 9.5,
-		status: "watching",
-		progress: 65,
-		episode: "Season 3 · Episode 4",
-	},
-	{
-		id: "2",
-		title: "Interstellar",
-		poster: "https://picsum.photos/200/300",
-		type: "movie",
-		year: 2014,
-		rating: 8.7,
-		status: "completed",
-	},
-	{
-		id: "3",
-		title: "Tenet",
-		poster: "https://picsum.photos/200/300",
-		type: "movie",
-		year: 2014,
-		rating: 8.7,
-		status: "completed",
-	},
-	{
-		id: "4",
-		title: "Godzilla",
-		poster: "https://picsum.photos/500/300",
-		type: "movie",
-		year: 2014,
-		rating: 8.7,
-		status: "completed",
-	},
-	{
-		id: "5",
-		title: "Iron Man",
-		poster: "https://picsum.photos/200/300",
-		type: "movie",
-		year: 2014,
-		rating: 8.7,
-		status: "completed",
-	},
-];
+function Index() {
+	const { data: savedItems } = useLiveQuery({
+		query: (q) =>
+			q.from({
+				wathclist: watchlistCollection,
+			}),
+	});
 
-function App() {
 	return (
-		<main className="page-wrap px-4 pb-8 pt-14">
-			<div className="pb-10">
-				<Search />
-			</div>
-			<div className="grid grid-cols-1 gap-3 sm:grid-cols-4 sm:gap-4">
-				{items.map((item) => (
-					<WatchCard
-						key={item.id}
-						item={item}
-						onClick={() => {
-							console.log(item.id);
-						}}
-					/>
-				))}
-			</div>
-		</main>
+		<>
+			<Header />
+			<main className="px-4 pb-8 pt-14 mx-auto w-full sm:w-[70dvw]">
+				<section className="pb-8">
+					<h1 className="display-title mb-2 text-3xl font-bold text-(--sea-ink) sm:text-4xl">
+						Saved movies &amp; shows
+					</h1>
+					<p className="m-0 max-w-2xl text-sm leading-6 text-(--sea-ink-soft) sm:text-base">
+						Everything you have saved to watch, in one place. Search by title,
+						year, or type.
+					</p>
+
+					<div className="mt-6">
+						<Button asChild variant="outline" className="w-full">
+							<Link to="/search">Search</Link>
+						</Button>
+					</div>
+				</section>
+
+				<p className="mb-2">Your watchlist</p>
+				<div className="flex gap-3 flex-wrap">
+					{savedItems.map((item) => (
+						<WatchCard key={item.id} item={item} />
+					))}
+				</div>
+			</main>
+		</>
 	);
 }
