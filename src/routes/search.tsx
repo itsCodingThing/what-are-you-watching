@@ -1,4 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
+import { queryOnce } from "@tanstack/db";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { FilmIcon, SearchIcon } from "lucide-react";
 import { useState } from "react";
@@ -15,7 +16,8 @@ import {
 	ItemMedia,
 	ItemTitle,
 } from "@/components/ui/item";
-import { searchMovie } from "@/lib/tmdb";
+import { watchlistCollection } from "@/db";
+import { type SearchMovieResult, searchMovie } from "@/lib/tmdb";
 
 export const Route = createFileRoute("/search")({
 	component: Search,
@@ -80,19 +82,53 @@ function Search() {
 				</p>
 			</section>
 
-			<SearchMovieResult query={search} />
+			<SearchMovie query={search} />
 		</main>
 	);
 }
 
-function SearchMovieResult({ query }: { query: string }) {
+function SearchMovie({ query }: { query: string }) {
 	const { data, isPending, isSuccess } = useQuery({
 		queryKey: ["search-movie", query],
-		queryFn: () => searchMovie({ query: query }),
+		queryFn: async () => {
+			const searchResults = await searchMovie({ query: query });
+			const collectionResults = await queryOnce((q) =>
+				q
+					.from({ watchlist: watchlistCollection })
+					.select(({ watchlist }) => ({ source_id: watchlist.source_id })),
+			);
+
+			const results = searchResults.results.map((result) => {
+				const exists = collectionResults.find(
+					(collRes) => result.id.toString() === collRes.source_id,
+				);
+
+				if (exists) {
+					return {
+						...result,
+						saved: true,
+					};
+				}
+
+				return {
+					...result,
+					saved: false,
+				};
+			});
+
+			return {
+				...searchResults,
+				results,
+			};
+		},
 	});
 
 	if (isPending) {
 		return <SearchResultsSkeleton />;
+	}
+
+	if (isSuccess && data.results.length === 0) {
+		return <SearchNoResults query={query} />;
 	}
 
 	if (isSuccess && data.results.length > 0) {
@@ -107,52 +143,82 @@ function SearchMovieResult({ query }: { query: string }) {
 					</div>
 				</section>
 				<ItemGroup className="gap-2">
-					{data.results.map((result) => (
-						<Item
-							key={result.id}
-							variant="outline"
-							size="sm"
-							className="bg-card/60"
-						>
-							<ItemMedia
-								variant="image"
-								className="h-20 w-14 rounded-md bg-muted"
-							>
-								<img
-									src={result.poster_path}
-									alt={`${result.title} poster`}
-									className="h-full w-full object-cover"
-									loading="lazy"
-								/>
-							</ItemMedia>
-							<ItemContent className="min-w-0">
-								<div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-									<ItemTitle className="text-base">{result.title}</ItemTitle>
-									<span className="text-xs text-muted-foreground">
-										{result.release_date || "Unknown date"}
-									</span>
-								</div>
-								<ItemDescription className="mt-1 line-clamp-2">
-									{result.overview || "No overview available."}
-								</ItemDescription>
-							</ItemContent>
-							<ItemActions className="ml-auto self-center">
-								<Button type="button" variant="secondary" size="sm">
-									Add to list
-								</Button>
-							</ItemActions>
-						</Item>
-					))}
+					{data.results.map((result) => {
+						return <ResultItem key={result.id} result={result} />;
+					})}
 				</ItemGroup>
 			</>
 		);
 	}
 
-	if (isSuccess && data.results.length === 0) {
-		return <SearchNoResults query={query} />;
-	}
-
 	return <SearchEmptyState />;
+}
+
+type ResultItemProps = {
+	result: SearchMovieResult & { saved: boolean };
+};
+
+function ResultItem({ result }: ResultItemProps) {
+	const [isSaved, setIsSaved] = useState(result.saved);
+
+	const { mutate } = useMutation({
+		mutationFn: async (result: SearchMovieResult) => {
+			const tx = watchlistCollection.insert({
+				source_id: result.id.toString(),
+				title: result.title,
+				release_date: result.release_date,
+				overview: result.overview,
+				poster: result.poster_path,
+				watch_status: "planned",
+				createdAt: new Date(),
+			});
+
+			await tx.when("settled");
+		},
+		onMutate: () => {
+			setIsSaved(true);
+		},
+		onError: () => {
+			setIsSaved(false);
+		},
+	});
+
+	return (
+		<Item key={result.id} variant="outline" size="sm" className="bg-card/60">
+			<ItemMedia variant="image" className="h-20 w-14 rounded-md bg-muted">
+				<img
+					src={result.poster_path}
+					alt={`${result.title} poster`}
+					className="h-full w-full object-cover"
+					loading="lazy"
+				/>
+			</ItemMedia>
+			<ItemContent className="min-w-0">
+				<div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+					<ItemTitle className="text-base">{result.title}</ItemTitle>
+					<span className="text-xs text-muted-foreground">
+						{result.release_date || "Unknown date"}
+					</span>
+				</div>
+				<ItemDescription className="mt-1 line-clamp-2">
+					{result.overview || "No overview available."}
+				</ItemDescription>
+			</ItemContent>
+			<ItemActions className="ml-auto self-center">
+				<Button
+					type="button"
+					variant="secondary"
+					size="sm"
+					disabled={isSaved}
+					onClick={() => {
+						mutate(result);
+					}}
+				>
+					{isSaved ? "Added" : "Add"}
+				</Button>
+			</ItemActions>
+		</Item>
+	);
 }
 
 function SearchResultsSkeleton() {

@@ -23,24 +23,25 @@ const SearchMovieQuery = z.object({
 });
 
 const SearchMovieResult = z.object({
+	id: z.number(),
+	title: z.string(),
+	release_date: z.string(),
+	overview: z.string(),
+	poster_path: z.string().transform((path) => `${baseImageUrl}${path}`),
+});
+export type SearchMovieResult = z.output<typeof SearchMovieResult>;
+
+const SearchMovieResponse = z.object({
 	total_pages: z.number(),
 	total_results: z.number(),
 	page: z.number(),
-	results: z.array(
-		z.object({
-			id: z.number(),
-			title: z.string(),
-			release_date: z.string(),
-			overview: z.string(),
-			poster_path: z.string().transform((path) => `${baseImageUrl}${path}`),
-		}),
-	),
+	results: z.array(SearchMovieResult),
 });
+export type SearchMovieResponse = z.output<typeof SearchMovieResponse>;
 
-export type SearchMovieResult = z.output<typeof SearchMovieResult>;
 export async function searchMovie(payload: z.input<typeof SearchMovieQuery>) {
 	return await tmdbApi("/3/search/movie", {
 		method: "get",
 		searchParams: payload,
-	}).json(SearchMovieResult);
+	}).json(SearchMovieResponse);
 }

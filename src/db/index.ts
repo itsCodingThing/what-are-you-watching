@@ -3,6 +3,7 @@ import {
 	createCollection,
 	createIndexedDB,
 	indexedDBCollectionOptions,
+	useLiveQuery,
 } from "@tanstack/react-db";
 import { z } from "zod";
 
@@ -23,6 +24,7 @@ export const WatchItemSchema = z.object({
 	createdAt: z.date(),
 });
 export type SavedWatchItem = z.output<typeof WatchItemSchema>;
+export type WatchItemPayload = z.input<typeof WatchItemSchema>;
 
 export const watchlistCollection = createCollection(
 	indexedDBCollectionOptions({
@@ -32,3 +34,12 @@ export const watchlistCollection = createCollection(
 		getKey: (item) => item.id,
 	}),
 );
+
+export function useWatchlist() {
+	return useLiveQuery({
+		query: (q) =>
+			q.from({
+				wathclist: watchlistCollection,
+			}),
+	});
+}

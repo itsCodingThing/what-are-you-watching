@@ -1,20 +1,12 @@
-import { useLiveQuery } from "@tanstack/react-db";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { FilmIcon, PlusIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import WatchCard from "@/components/watch-card";
-import { watchlistCollection } from "@/db";
+import { useWatchlist } from "@/db";
 
 export const Route = createFileRoute("/")({ component: Index, ssr: false });
 
 function Index() {
-	const { data: items, isLoading } = useLiveQuery({
-		query: (q) =>
-			q.from({
-				wathclist: watchlistCollection,
-			}),
-	});
-
 	return (
 		<main className="mx-auto w-full px-4 pb-10 pt-10 sm:w-[70dvw]">
 			<section className="mb-10">
@@ -40,31 +32,39 @@ function Index() {
 				</div>
 			</section>
 
-			<section>
-				<div className="mb-4 flex items-center justify-between gap-3">
-					<div>
-						<h2 className="text-sm font-medium text-foreground">Watchlist</h2>
-						<p className="mt-1 text-xs text-muted-foreground">
-							{isLoading
-								? "Loading your saved titles..."
-								: `${items.length} saved titles`}
-						</p>
-					</div>
-				</div>
-
-				{isLoading ? (
-					<WatchlistSkeleton />
-				) : items.length > 0 ? (
-					<div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-						{items.map((item) => (
-							<WatchCard key={item.id} item={item} />
-						))}
-					</div>
-				) : (
-					<WatchlistEmptyState />
-				)}
-			</section>
+			<Watchlist />
 		</main>
+	);
+}
+
+function Watchlist() {
+	const { data, isLoading } = useWatchlist();
+
+	return (
+		<section>
+			<div className="mb-4 flex items-center justify-between gap-3">
+				<div>
+					<h2 className="text-sm font-medium text-foreground">Watchlist</h2>
+					<p className="mt-1 text-xs text-muted-foreground">
+						{isLoading
+							? "Loading your saved titles..."
+							: `${data.length} saved titles`}
+					</p>
+				</div>
+			</div>
+
+			{isLoading ? (
+				<WatchlistSkeleton />
+			) : data.length > 0 ? (
+				<div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+					{data.map((item) => (
+						<WatchCard key={item.id} item={item} />
+					))}
+				</div>
+			) : (
+				<WatchlistEmptyState />
+			)}
+		</section>
 	);
 }
 
