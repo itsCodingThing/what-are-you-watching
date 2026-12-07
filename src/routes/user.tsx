@@ -1,52 +1,218 @@
+import { useLiveQuery } from "@tanstack/react-db";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { fileOpen, fileSave } from "browser-fs-access";
+import {
+	DatabaseIcon,
+	DownloadIcon,
+	KeyRoundIcon,
+	SaveIcon,
+	UploadIcon,
+} from "lucide-react";
+import { z } from "zod";
 import { Button } from "@/components/ui/button";
-import { ButtonGroup } from "@/components/ui/button-group";
-import { Field } from "@/components/ui/field";
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+} from "@/components/ui/card";
+import {
+	Field,
+	FieldDescription,
+	FieldGroup,
+	FieldLabel,
+} from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { WatchItemSchema, watchlistCollection } from "@/db";
 import { useStorage } from "@/lib/storage";
 
 export const Route = createFileRoute("/user")({
 	component: User,
+	ssr: false,
+});
+
+const BackupWatchItemSchema = WatchItemSchema.extend({
+	createdAt: z.coerce.date(),
+});
+
+const BackupFileSchema = z.object({
+	version: z.number().optional(),
+	exportedAt: z.string().optional(),
+	watchlist: z.array(BackupWatchItemSchema),
 });
 
 function User() {
 	const { storage, setStorage } = useStorage();
+	const { data: items } = useLiveQuery({
+		query: (q) =>
+			q.from({
+				watchlist: watchlistCollection,
+			}),
+	});
+
+	async function handleExport() {
+		try {
+			const watchlist = await watchlistCollection.utils.exportData();
+			const backup = {
+				version: 1,
+				exportedAt: new Date().toISOString(),
+				watchlist,
+			};
+			const blob = new Blob([JSON.stringify(backup, null, 2)], {
+				type: "application/json",
+			});
+
+			await fileSave(blob, {
+				fileName: "wayw_export.json",
+			});
+		} catch {}
+	}
+
+	async function handleImport() {
+		try {
+			const file = await fileOpen();
+			const parsed = BackupFileSchema.safeParse(JSON.parse(await file.text()));
+
+			if (!parsed.success) {
+				return;
+			}
+
+			const watchlist = parsed.data.watchlist;
+
+			if (
+				items.length > 0 &&
+				!window.confirm(
+					`Importing this backup will replace your ${items.length} saved ${items.length === 1 ? "title" : "titles"}. Continue?`,
+				)
+			) {
+				return;
+			}
+
+			await watchlistCollection.utils.importData(watchlist);
+		} catch {}
+	}
 
 	return (
-		<main className="p-1">
-			<nav className="w-full mb-1">
-				<Button variant="link" size="sm">
-					<Link to="/">back</Link>
+		<main className="mx-auto w-full px-4 pb-10 pt-6 sm:w-[70dvw]">
+			<nav className="mb-6">
+				<Button asChild variant="ghost" size="sm" className="-ml-2">
+					<Link to="/">Back</Link>
 				</Button>
 			</nav>
-			<form
-				className="w-full mb-2"
-				onSubmit={(e) => {
-					e.preventDefault();
 
-					const form = new FormData(e.currentTarget);
-					const input = form.get("search") as string;
-					if (input && input.length > 0) {
-						setStorage({ tmdbApiKey: input });
-					}
-				}}
-			>
-				<Field>
-					<ButtonGroup>
-						<Input
-							id="input-button-group"
-							placeholder="TMDB api key"
-							name="search"
-							type="password"
-							autoComplete="off"
-							defaultValue={storage.tmdbApiKey}
-						/>
-						<Button type="submit" variant="outline">
-							submit
-						</Button>
-					</ButtonGroup>
-				</Field>
-			</form>
+			<section className="mb-8">
+				<p className="mb-2 text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">
+					Account
+				</p>
+				<h1 className="display-title text-3xl font-bold text-(--sea-ink) sm:text-4xl">
+					Settings
+				</h1>
+				<p className="mt-2 max-w-2xl text-sm leading-6 text-(--sea-ink-soft) sm:text-base">
+					Manage your API key and keep a backup of your watchlist data.
+				</p>
+			</section>
+
+			<div className="flex flex-col gap-6">
+				<Card>
+					<CardHeader>
+						<CardTitle className="flex items-center gap-2">
+							<KeyRoundIcon className="size-4 text-muted-foreground" />
+							API keys
+						</CardTitle>
+						<CardDescription>
+							Connect to TMDb so you can search for movies and shows.
+						</CardDescription>
+					</CardHeader>
+					<CardContent>
+						<form
+							onSubmit={(event) => {
+								event.preventDefault();
+
+								const form = new FormData(event.currentTarget);
+								const key = form.get("tmdbApiKey") as string;
+								setStorage({ tmdbApiKey: key });
+							}}
+						>
+							<FieldGroup>
+								<Field>
+									<FieldLabel htmlFor="tmdb-api-key">TMDb API key</FieldLabel>
+									<Input
+										id="tmdb-api-key"
+										name="tmdbApiKey"
+										type="password"
+										placeholder="Your TMDb API key"
+										autoComplete="off"
+										defaultValue={storage.tmdbApiKey}
+									/>
+									<FieldDescription>
+										Find your key in your{" "}
+										<a
+											href="https://www.themoviedb.org/settings/api"
+											target="_blank"
+											rel="noreferrer"
+										>
+											TMDb account settings
+										</a>
+										. Leave this blank and save to remove the key.
+									</FieldDescription>
+								</Field>
+							</FieldGroup>
+							<div className="mt-4 flex flex-wrap items-center gap-3">
+								<Button type="submit" size="sm">
+									<SaveIcon data-icon="inline-start" />
+									Save key
+								</Button>
+							</div>
+						</form>
+					</CardContent>
+				</Card>
+
+				<Card>
+					<CardHeader>
+						<CardTitle className="flex items-center gap-2">
+							<DatabaseIcon className="size-4 text-muted-foreground" />
+							Data
+						</CardTitle>
+						<CardDescription>
+							Export a backup of your watchlist or restore one from a file.
+						</CardDescription>
+					</CardHeader>
+					<CardContent className="space-y-4">
+						<p className="text-sm text-muted-foreground">
+							{items.length === 0
+								? "Your watchlist is empty."
+								: `${items.length} saved ${items.length === 1 ? "title" : "titles"}.`}
+						</p>
+
+						<div className="flex flex-wrap items-center gap-2">
+							<Button
+								type="button"
+								variant="outline"
+								size="sm"
+								onClick={handleExport}
+							>
+								<DownloadIcon data-icon="inline-start" />
+								Export data
+							</Button>
+							<Button
+								type="button"
+								variant="outline"
+								size="sm"
+								onClick={() => handleImport()}
+							>
+								<UploadIcon data-icon="inline-start" />
+								Import data
+							</Button>
+						</div>
+
+						<p className="text-xs leading-5 text-muted-foreground">
+							Backups are saved as JSON files. Importing a backup replaces the
+							watchlist currently stored in this browser.
+						</p>
+					</CardContent>
+				</Card>
+			</div>
 		</main>
 	);
 }
