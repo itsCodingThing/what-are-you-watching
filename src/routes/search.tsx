@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Image } from "@unpic/react";
+import { FilmIcon, SearchIcon } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
@@ -15,7 +15,6 @@ import {
 	ItemMedia,
 	ItemTitle,
 } from "@/components/ui/item";
-import { watchlistCollection } from "@/db";
 import { searchMovie } from "@/lib/tmdb";
 
 export const Route = createFileRoute("/search")({
@@ -24,101 +23,206 @@ export const Route = createFileRoute("/search")({
 });
 
 function Search() {
-	const [input, setInput] = useState("");
+	const [search, setSearch] = useState("");
 
 	return (
-		<main className="p-1">
-			<nav className="w-full mb-1">
-				<Button variant="link" size="sm">
-					<Link to="/">back</Link>
+		<main className="mx-auto w-full px-4 pb-10 pt-6 sm:w-[70dvw]">
+			<nav className="mb-6">
+				<Button asChild variant="ghost" size="sm" className="-ml-2">
+					<Link to="/">Back</Link>
 				</Button>
 			</nav>
-			<form
-				className="w-full mb-2"
-				onSubmit={(e) => {
-					e.preventDefault();
 
-					const form = new FormData(e.currentTarget);
-					const input = form.get("search") as string;
-					if (input) {
-						setInput(input);
-					}
-				}}
-			>
-				<Field>
-					<ButtonGroup>
-						<Input
-							id="input-button-group"
-							placeholder="Type to search..."
-							name="search"
-							autoComplete="off"
-						/>
-						<Button type="submit" variant="outline">
-							Search
-						</Button>
-					</ButtonGroup>
-				</Field>
-			</form>
-			<SearchResults query={input} />
+			<section className="mb-8">
+				<p className="mb-2 text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">
+					Discover
+				</p>
+				<h1 className="display-title text-3xl font-bold text-(--sea-ink) sm:text-4xl">
+					Search
+				</h1>
+				<p className="mt-2 max-w-2xl text-sm leading-6 text-(--sea-ink-soft) sm:text-base">
+					Find movies and TV shows to add to your watchlist.
+				</p>
+			</section>
+
+			<section className="mb-8">
+				<form
+					className="w-full"
+					onSubmit={(e) => {
+						e.preventDefault();
+
+						const form = new FormData(e.currentTarget);
+						const query = form.get("search") as string;
+						if (query) {
+							setSearch(query);
+						}
+					}}
+				>
+					<Field>
+						<ButtonGroup className="w-full">
+							<Input
+								id="search-input"
+								name="search"
+								type="search"
+								placeholder="Search for a movie or show..."
+								autoComplete="off"
+								className="h-10"
+							/>
+							<Button type="submit" variant="outline" className="h-10 px-4">
+								<SearchIcon data-icon="inline-start" />
+								Search
+							</Button>
+						</ButtonGroup>
+					</Field>
+				</form>
+				<p className="mt-3 text-xs text-muted-foreground">
+					Try searching by title, like &ldquo;The Grand Escape&rdquo;.
+				</p>
+			</section>
+
+			<SearchMovieResult query={search} />
 		</main>
 	);
 }
 
-type SearchResultsProps = {
-	query: string;
-};
-
-function SearchResults({ query }: SearchResultsProps) {
-	const { data, isSuccess } = useQuery({
-		queryKey: ["search-query", query],
-		queryFn: () => searchMovie({ query }),
-		refetchOnMount: false,
+function SearchMovieResult({ query }: { query: string }) {
+	const { data, isPending, isSuccess } = useQuery({
+		queryKey: ["search-movie", query],
+		queryFn: () => searchMovie({ query: query }),
 	});
 
-	if (isSuccess) {
+	if (isPending) {
+		return <SearchResultsSkeleton />;
+	}
+
+	if (isSuccess && data.results.length > 0) {
 		return (
-			<ItemGroup>
-				{data.results.map((movie) => {
-					return (
-						<Item key={movie.id} className="mb-1" variant="outline" size="sm">
-							<ItemMedia variant="image">
-								<Image
-									src={movie.poster_path}
-									alt={movie.title}
-									width={32}
-									height={32}
-									layout="constrained"
+			<>
+				<section>
+					<div className="mb-3 flex items-center justify-between gap-3">
+						<h2 className="text-sm font-medium text-foreground">Results</h2>
+						<span className="text-xs text-muted-foreground">
+							{`${data.results.length} results`}
+						</span>
+					</div>
+				</section>
+				<ItemGroup className="gap-2">
+					{data.results.map((result) => (
+						<Item
+							key={result.id}
+							variant="outline"
+							size="sm"
+							className="bg-card/60"
+						>
+							<ItemMedia
+								variant="image"
+								className="h-20 w-14 rounded-md bg-muted"
+							>
+								<img
+									src={result.poster_path}
+									alt={`${result.title} poster`}
+									className="h-full w-full object-cover"
+									loading="lazy"
 								/>
 							</ItemMedia>
-							<ItemContent>
-								<ItemTitle>{movie.title}</ItemTitle>
-								<ItemDescription>{movie.overview}</ItemDescription>
+							<ItemContent className="min-w-0">
+								<div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+									<ItemTitle className="text-base">{result.title}</ItemTitle>
+									<span className="text-xs text-muted-foreground">
+										{result.release_date || "Unknown date"}
+									</span>
+								</div>
+								<ItemDescription className="mt-1 line-clamp-2">
+									{result.overview || "No overview available."}
+								</ItemDescription>
 							</ItemContent>
-							<ItemActions>
-								<Button
-									onClick={async () => {
-										const tx = watchlistCollection.insert({
-											source_id: movie.id.toString(),
-											title: movie.title,
-											overview: movie.overview,
-											poster: movie.poster_path,
-											release_date: movie.release_date,
-											watch_status: "planned",
-											createdAt: new Date(),
-										});
-
-										await tx.when("settled");
-									}}
-								>
-									save
+							<ItemActions className="ml-auto self-center">
+								<Button type="button" variant="secondary" size="sm">
+									Add to list
 								</Button>
 							</ItemActions>
 						</Item>
-					);
-				})}
-			</ItemGroup>
+					))}
+				</ItemGroup>
+			</>
 		);
 	}
 
-	return null;
+	if (isSuccess && data.results.length === 0) {
+		return <SearchNoResults query={query} />;
+	}
+
+	return <SearchEmptyState />;
+}
+
+function SearchResultsSkeleton() {
+	return (
+		<ItemGroup className="gap-2" aria-label="Loading search results">
+			{Array.from({ length: 4 }).map((_) => (
+				<Item
+					key={crypto.randomUUID()}
+					variant="outline"
+					size="sm"
+					className="bg-card/60"
+				>
+					<ItemMedia variant="image" className="h-20 w-14 rounded-md bg-muted">
+						<div className="h-full w-full animate-pulse bg-muted-foreground/10" />
+					</ItemMedia>
+					<ItemContent className="min-w-0 gap-2">
+						<div className="flex items-center gap-2">
+							<div className="h-4 w-40 animate-pulse rounded bg-muted" />
+							<div className="h-3 w-16 animate-pulse rounded bg-muted" />
+						</div>
+						<div className="space-y-2">
+							<div className="h-3 w-full animate-pulse rounded bg-muted" />
+							<div className="h-3 w-4/5 animate-pulse rounded bg-muted" />
+						</div>
+					</ItemContent>
+					<ItemActions className="ml-auto self-center">
+						<div className="h-8 w-20 animate-pulse rounded-md bg-muted" />
+					</ItemActions>
+				</Item>
+			))}
+		</ItemGroup>
+	);
+}
+
+type SearchNoResultsProps = {
+	query: string;
+};
+
+function SearchNoResults({ query }: SearchNoResultsProps) {
+	return (
+		<div className="flex flex-col items-center justify-center rounded-xl border border-dashed bg-card/30 px-6 py-12 text-center">
+			<div className="mb-4 flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
+				<SearchIcon className="size-5" />
+			</div>
+			<h3 className="text-base font-medium text-foreground">
+				No results found
+			</h3>
+			<p className="mt-2 max-w-sm text-sm leading-6 text-muted-foreground">
+				We couldn&apos;t find anything for{" "}
+				<span className="font-medium text-foreground">
+					&ldquo;{query}&rdquo;
+				</span>
+				. Try a different title or check the spelling.
+			</p>
+		</div>
+	);
+}
+
+function SearchEmptyState() {
+	return (
+		<div className="flex flex-col items-center justify-center rounded-xl border border-dashed bg-card/30 px-6 py-12 text-center">
+			<div className="mb-4 flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
+				<FilmIcon className="size-5" />
+			</div>
+			<h3 className="text-base font-medium text-foreground">
+				Search for something to watch
+			</h3>
+			<p className="mt-2 max-w-sm text-sm leading-6 text-muted-foreground">
+				Movie and TV results will show up here once you start searching.
+			</p>
+		</div>
+	);
 }

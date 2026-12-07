@@ -1,54 +1,43 @@
-import { Image } from "@unpic/react";
+import { Badge } from "@/components/ui/badge";
 import type { SavedWatchItem } from "@/db";
-import { cn, formatDate } from "@/lib/utils";
-import { Badge } from "./ui/badge";
+import { formatDate } from "@/lib/utils";
 
 type WatchCardProps = {
 	item: SavedWatchItem;
 };
 
-const statusConfig = {
-	watching: {
-		label: "Watching",
-		className: "bg-blue-500/15 text-blue-400",
-	},
-	completed: {
-		label: "Completed",
-		className: "bg-green-500/15 text-green-400",
-	},
-	planned: {
-		label: "Plan to Watch",
-		className: "bg-yellow-500/15 text-yellow-400",
-	},
-	dropped: {
-		label: "Dropped",
-		className: "bg-red-500/15 text-red-400",
-	},
+const statusLabels: Record<SavedWatchItem["watch_status"], string> = {
+	planned: "Planned",
+	watching: "Watching",
+	completed: "Completed",
+	dropped: "Dropped",
 };
 
 export default function WatchCard({ item }: WatchCardProps) {
-	const status = statusConfig[item.watch_status];
-
 	return (
-		<div className="p-0 overflow-hidden max-h-60 w-full sm:w-fit border flex">
-			<Image
-				src={item.poster}
-				alt={item.title}
-				loading="lazy"
-				width={150}
-				height={300}
-				layout="constrained"
-			/>
-			<div className="sm:hidden p-2">
-				<Badge className={cn(status.className)}>{status.label}</Badge>
-				<h1 className="font-bold my-2">{item.title}</h1>
+		<article className="overflow-hidden rounded-xl border bg-card/60">
+			<div className="aspect-[2/3] bg-muted">
+				<img
+					src={item.poster}
+					alt={`${item.title} poster`}
+					className="h-full w-full object-cover"
+					loading="lazy"
+				/>
+			</div>
+			<div className="space-y-2 p-3">
+				<h3 className="line-clamp-1 text-sm font-medium text-foreground">
+					{item.title}
+				</h3>
 				<p className="text-xs text-muted-foreground">
 					Release: {item.release_date}
 				</p>
 				<p className="text-xs text-muted-foreground">
 					Added: {formatDate(item.createdAt)}
 				</p>
+				<Badge variant="secondary" className="font-normal">
+					{statusLabels[item.watch_status]}
+				</Badge>
 			</div>
-		</div>
+		</article>
 	);
 }

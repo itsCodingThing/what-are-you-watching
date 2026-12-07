@@ -1,6 +1,6 @@
 import { useLiveQuery } from "@tanstack/react-db";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import Header from "@/components/Header";
+import { FilmIcon, PlusIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import WatchCard from "@/components/watch-card";
 import { watchlistCollection } from "@/db";
@@ -8,7 +8,7 @@ import { watchlistCollection } from "@/db";
 export const Route = createFileRoute("/")({ component: Index, ssr: false });
 
 function Index() {
-	const { data: savedItems } = useLiveQuery({
+	const { data: items, isLoading } = useLiveQuery({
 		query: (q) =>
 			q.from({
 				wathclist: watchlistCollection,
@@ -16,32 +16,94 @@ function Index() {
 	});
 
 	return (
-		<>
-			<Header />
-			<main className="px-4 pb-8 pt-14 mx-auto w-full sm:w-[70dvw]">
-				<section className="pb-8">
-					<h1 className="display-title mb-2 text-3xl font-bold text-(--sea-ink) sm:text-4xl">
-						Saved movies &amp; shows
-					</h1>
-					<p className="m-0 max-w-2xl text-sm leading-6 text-(--sea-ink-soft) sm:text-base">
-						Everything you have saved to watch, in one place. Search by title,
-						year, or type.
-					</p>
-
-					<div className="mt-6">
-						<Button asChild variant="outline" className="w-full">
-							<Link to="/search">Search</Link>
-						</Button>
+		<main className="mx-auto w-full px-4 pb-10 pt-10 sm:w-[70dvw]">
+			<section className="mb-10">
+				<p className="mb-2 text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">
+					Your library
+				</p>
+				<div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+					<div>
+						<h1 className="display-title text-3xl font-bold text-(--sea-ink) sm:text-4xl">
+							What are you watching?
+						</h1>
+						<p className="mt-2 max-w-2xl text-sm leading-6 text-(--sea-ink-soft) sm:text-base">
+							Keep track of movies and shows you want to watch, are watching, or
+							have finished.
+						</p>
 					</div>
-				</section>
-
-				<p className="mb-2">Your watchlist</p>
-				<div className="flex gap-3 flex-wrap">
-					{savedItems.map((item) => (
-						<WatchCard key={item.id} item={item} />
-					))}
+					<Button asChild className="w-full sm:w-auto">
+						<Link to="/search">
+							<PlusIcon data-icon="inline-start" />
+							Add title
+						</Link>
+					</Button>
 				</div>
-			</main>
-		</>
+			</section>
+
+			<section>
+				<div className="mb-4 flex items-center justify-between gap-3">
+					<div>
+						<h2 className="text-sm font-medium text-foreground">Watchlist</h2>
+						<p className="mt-1 text-xs text-muted-foreground">
+							{isLoading
+								? "Loading your saved titles..."
+								: `${items.length} saved titles`}
+						</p>
+					</div>
+				</div>
+
+				{isLoading ? (
+					<WatchlistSkeleton />
+				) : items.length > 0 ? (
+					<div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+						{items.map((item) => (
+							<WatchCard key={item.id} item={item} />
+						))}
+					</div>
+				) : (
+					<WatchlistEmptyState />
+				)}
+			</section>
+		</main>
+	);
+}
+
+function WatchlistSkeleton() {
+	return (
+		<div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+			{Array.from({ length: 4 }).map((_) => (
+				<div
+					key={crypto.randomUUID()}
+					className="overflow-hidden rounded-xl border bg-card/60"
+				>
+					<div className="aspect-[2/3] animate-pulse bg-muted" />
+					<div className="space-y-2 p-3">
+						<div className="h-4 w-3/4 animate-pulse rounded bg-muted" />
+						<div className="h-3 w-1/2 animate-pulse rounded bg-muted" />
+						<div className="h-5 w-20 animate-pulse rounded-full bg-muted" />
+					</div>
+				</div>
+			))}
+		</div>
+	);
+}
+
+function WatchlistEmptyState() {
+	return (
+		<div className="flex flex-col items-center justify-center rounded-xl border border-dashed bg-card/30 px-6 py-14 text-center">
+			<div className="mb-4 flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
+				<FilmIcon className="size-5" />
+			</div>
+			<h3 className="text-base font-medium text-foreground">
+				Your watchlist is empty
+			</h3>
+			<p className="mt-2 max-w-sm text-sm leading-6 text-muted-foreground">
+				Titles you save will appear here. Start by searching for a movie or
+				show.
+			</p>
+			<Button asChild variant="outline" className="mt-5">
+				<Link to="/search">Browse titles</Link>
+			</Button>
+		</div>
 	);
 }

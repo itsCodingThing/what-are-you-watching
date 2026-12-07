@@ -1,19 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { useStorage } from "@/lib/storage";
 
 export const Route = createFileRoute("/user")({
 	component: User,
 });
 
 function User() {
-	const [input, setInput] = useState(() => {
-		const key = localStorage.getItem("key");
-		return key ?? "";
-	});
+	const { storage, setStorage } = useStorage();
 
 	return (
 		<main className="p-1">
@@ -29,9 +26,8 @@ function User() {
 
 					const form = new FormData(e.currentTarget);
 					const input = form.get("search") as string;
-					if (input) {
-						localStorage.setItem("key", input);
-						setInput(input);
+					if (input && input.length > 0) {
+						setStorage({ tmdbApiKey: input });
 					}
 				}}
 			>
@@ -43,8 +39,7 @@ function User() {
 							name="search"
 							type="password"
 							autoComplete="off"
-							value={input}
-							onChange={(e) => setInput(e.currentTarget.value)}
+							defaultValue={storage.tmdbApiKey}
 						/>
 						<Button type="submit" variant="outline">
 							submit
