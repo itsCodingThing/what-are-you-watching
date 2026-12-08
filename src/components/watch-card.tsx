@@ -1,12 +1,14 @@
+import { Link } from "@tanstack/react-router";
 import { Badge } from "@/components/ui/badge";
-import type { SavedWatchItem } from "@/db";
+import type { SavedMovie } from "@/db";
 import { formatDate } from "@/lib/utils";
+import { Button } from "./ui/button";
 
 type WatchCardProps = {
-	item: SavedWatchItem;
+	item: SavedMovie;
 };
 
-const statusLabels: Record<SavedWatchItem["watch_status"], string> = {
+const statusLabels: Record<SavedMovie["watch_status"], string> = {
 	planned: "Planned",
 	watching: "Watching",
 	completed: "Completed",
@@ -16,7 +18,7 @@ const statusLabels: Record<SavedWatchItem["watch_status"], string> = {
 export default function WatchCard({ item }: WatchCardProps) {
 	return (
 		<article className="overflow-hidden rounded-xl border bg-card/60">
-			<div className="aspect-[2/3] bg-muted">
+			<div className="aspect-2/3 bg-muted">
 				<img
 					src={item.poster}
 					alt={`${item.title} poster`}
@@ -38,6 +40,11 @@ export default function WatchCard({ item }: WatchCardProps) {
 					{statusLabels[item.watch_status]}
 				</Badge>
 			</div>
+			<Button type="button" className="w-full rounded-t-none" asChild>
+				<Link to="/watch/$id" params={{ id: item.source_id }}>
+					Visit
+				</Link>
+			</Button>
 		</article>
 	);
 }

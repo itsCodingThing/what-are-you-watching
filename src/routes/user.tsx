@@ -8,6 +8,7 @@ import {
 	SaveIcon,
 	UploadIcon,
 } from "lucide-react";
+import { toast } from "sonner";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import {
@@ -24,7 +25,7 @@ import {
 	FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { WatchItemSchema, watchlistCollection } from "@/db";
+import { SavedMovie, watchlistCollection } from "@/db";
 import { useStorage } from "@/lib/storage";
 
 export const Route = createFileRoute("/user")({
@@ -32,7 +33,7 @@ export const Route = createFileRoute("/user")({
 	ssr: false,
 });
 
-const BackupWatchItemSchema = WatchItemSchema.extend({
+const BackupWatchItemSchema = SavedMovie.extend({
 	createdAt: z.coerce.date(),
 });
 
@@ -66,7 +67,9 @@ function User() {
 			await fileSave(blob, {
 				fileName: "wayw_export.json",
 			});
-		} catch {}
+		} catch {
+			toast.error("Error: Export");
+		}
 	}
 
 	async function handleImport() {
@@ -90,7 +93,9 @@ function User() {
 			}
 
 			await watchlistCollection.utils.importData(watchlist);
-		} catch {}
+		} catch {
+			toast.error("Error: Import");
+		}
 	}
 
 	return (
@@ -131,6 +136,7 @@ function User() {
 
 								const form = new FormData(event.currentTarget);
 								const key = form.get("tmdbApiKey") as string;
+								toast.success("Token saved.");
 								setStorage({ tmdbApiKey: key });
 							}}
 						>

@@ -1,7 +1,11 @@
+import { eq } from "@tanstack/db";
+import { useLiveQuery } from "@tanstack/react-db";
+import { useMutation } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeftIcon, CalendarIcon, ClockIcon, PlusIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { type InsertMovie, watchlistCollection } from "@/db";
 import { searchMovieById } from "@/lib/tmdb";
 
 export const Route = createFileRoute("/watch/$id")({
@@ -23,8 +27,23 @@ function formatRuntime(minutes: number | null) {
 
 function Watch() {
 	const data = Route.useLoaderData();
+	const { data: savedData } = useLiveQuery({
+		query: (q) =>
+			q
+				.from({ watchlist: watchlistCollection })
+				.where(({ watchlist }) => eq(watchlist.source_id, data.id.toString()))
+				.findOne(),
+	});
+	const { mutate } = useMutation({
+		mutationFn: async (result: InsertMovie) => {
+			const tx = watchlistCollection.insert(result);
+			await tx.when("settled");
+		},
+	});
+
 	const year = data.release_date?.slice(0, 4) ?? null;
 	const runtime = formatRuntime(data.runtime);
+	const isSaved = savedData ? true : false;
 
 	return (
 		<main className="mx-auto w-full px-4 pb-10 pt-6 sm:w-[70dvw]">
@@ -93,9 +112,29 @@ function Watch() {
 								</div>
 
 								<div className="mt-6 flex flex-wrap items-center gap-3">
-									<Button type="button" size="lg" className="shadow-sm">
-										<PlusIcon data-icon="inline-start" />
-										Add to watchlist
+									<Button
+										className="shadow-sm cursor-pointer"
+										disabled={isSaved}
+										type="button"
+										size="lg"
+										onClick={() =>
+											mutate({
+												source_id: data.id.toString(),
+												title: data.title,
+												release_date: data.release_date,
+												overview: data.overview,
+												poster: data.poster_path,
+											})
+										}
+									>
+										{isSaved ? (
+											"Saved"
+										) : (
+											<>
+												<PlusIcon data-icon="inline-start" />
+												Add to watchlist
+											</>
+										)}
 									</Button>
 								</div>
 							</div>

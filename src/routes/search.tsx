@@ -3,6 +3,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { FilmIcon, SearchIcon } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
 import { Field } from "@/components/ui/field";
@@ -82,7 +83,7 @@ function Search() {
 }
 
 function SearchMovie({ query }: { query: string }) {
-	const { data, isPending, isSuccess } = useQuery({
+	const { data, isPending, isSuccess, isError, error } = useQuery({
 		queryKey: ["search-movie", query],
 		queryFn: async () => {
 			const searchResults = await searchMovie({ query: query });
@@ -121,6 +122,14 @@ function SearchMovie({ query }: { query: string }) {
 		return <SearchResultsSkeleton />;
 	}
 
+	if (isError) {
+		return (
+			<p className="mt-2 max-w-2xl text-sm leading-6 text-(--sea-ink-soft) sm:text-base">
+				{error.message}
+			</p>
+		);
+	}
+
 	if (isSuccess && data.results.length === 0) {
 		return <SearchNoResults query={query} />;
 	}
@@ -154,7 +163,6 @@ type ResultItemProps = {
 
 function ResultItem({ result }: ResultItemProps) {
 	const [isSaved, setIsSaved] = useState(result.saved);
-
 	const { mutate } = useMutation({
 		mutationFn: async (result: SearchMovieResult) => {
 			const tx = watchlistCollection.insert({
@@ -172,7 +180,8 @@ function ResultItem({ result }: ResultItemProps) {
 		onMutate: () => {
 			setIsSaved(true);
 		},
-		onError: () => {
+		onError: (error) => {
+			toast.error(error.message);
 			setIsSaved(false);
 		},
 	});
@@ -216,13 +225,7 @@ function ResultItem({ result }: ResultItemProps) {
 				>
 					{isSaved ? "Added" : "Add"}
 				</Button>
-				<Button
-					asChild
-					type="button"
-					variant="secondary"
-					size="sm"
-					onClick={() => {}}
-				>
+				<Button asChild type="button" variant="secondary" size="sm">
 					<Link to="/watch/$id" params={{ id: result.id.toString() }}>
 						Visit
 					</Link>

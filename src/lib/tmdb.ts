@@ -1,5 +1,8 @@
 import ky from "ky";
 import { z } from "zod";
+import { AppError } from "./error";
+import { readStorage } from "./storage";
+import { Movie } from "./types";
 
 const baseUrl = "https://api.themoviedb.org";
 const posterImageUrl = "https://image.tmdb.org/t/p/w500";
@@ -10,28 +13,50 @@ const tmdbApi = ky.create({
 	hooks: {
 		beforeRequest: [
 			({ request }) => {
-				const value = localStorage.getItem("key");
-				const bearer = `Bearer ${value}`;
+				const storage = readStorage();
+				if (storage.tmdbApiKey.length === 0) {
+					throw new AppError({
+						name: "AuthTokenError",
+						message: "need tmdb api token",
+					});
+				}
 
+				const bearer = `Bearer ${storage.tmdbApiKey}`;
 				request.headers.set("Authorization", bearer);
 			},
 		],
 	},
 });
 
+const TmdbMovie = z.object({
+	...Movie.omit({ poster: true, genres: true }).shape,
+	id: z.number(),
+	poster_path: z.string().transform((path) => `${posterImageUrl}${path}`),
+	backdrop_path: z
+		.string()
+		.transform((path) => (path ? `${backdropImageUrl}${path}` : null)),
+	genres: z
+		.array(
+			z.object({
+				id: z.number(),
+				name: z.string(),
+			}),
+		)
+		.default([]),
+	imdb_id: z.string(),
+});
+export type TmdbMovie = z.output<typeof TmdbMovie>;
+
 const SearchMovieQuery = z.object({
 	query: z.string().min(1, "provide query to search"),
 });
 
-const SearchMovieResult = z.object({
-	id: z.number(),
-	title: z.string(),
-	release_date: z.string(),
-	overview: z.string(),
-	poster_path: z
-		.string()
-		.nullable()
-		.transform((path) => (path ? `${posterImageUrl}${path}` : null)),
+const SearchMovieResult = TmdbMovie.pick({
+	id: true,
+	title: true,
+	overview: true,
+	release_date: true,
+	poster_path: true,
 });
 export type SearchMovieResult = z.output<typeof SearchMovieResult>;
 
@@ -50,33 +75,7 @@ export async function searchMovie(payload: z.input<typeof SearchMovieQuery>) {
 	}).json(SearchMovieResponse);
 }
 
-const SearchMovieByIdResponse = z.object({
-	id: z.number(),
-	imdb_id: z.string().nullable(),
-	title: z.string(),
-	release_date: z.string().nullable(),
-	overview: z.string().nullable(),
-	poster_path: z
-		.string()
-		.nullable()
-		.transform((path) => (path ? `${posterImageUrl}${path}` : null)),
-	backdrop_path: z
-		.string()
-		.nullable()
-		.transform((path) => (path ? `${backdropImageUrl}${path}` : null)),
-	popularity: z.number().nullable(),
-	status: z.string().nullable(),
-	runtime: z.number().nullable(),
-	genres: z
-		.array(
-			z.object({
-				id: z.number(),
-				name: z.string(),
-			}),
-		)
-		.default([]),
-});
-
+const SearchMovieByIdResponse = TmdbMovie;
 export async function searchMovieById(id: string) {
 	return await tmdbApi(`/3/movie/${id}`, {
 		method: "get",

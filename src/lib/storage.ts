@@ -2,17 +2,39 @@ import { useAtom } from "jotai/react";
 import { atomWithStorage } from "jotai/utils";
 import { z } from "zod";
 
-const StorageSchema = z.object({
+export const StorageSchema = z.object({
 	tmdbApiKey: z.string(),
 });
 
-const StorageKey = "WAYW_USER";
-const store = atomWithStorage<z.output<typeof StorageSchema>>(StorageKey, {
+const defaultStorage = {
 	tmdbApiKey: "",
-});
+};
+
+export const StorageKey = "WAYW_USER";
+const storageAtom = atomWithStorage<z.output<typeof StorageSchema>>(
+	StorageKey,
+	defaultStorage,
+);
+
+export const readStorage = () => {
+	const value = localStorage.getItem(StorageKey);
+	if (!value) {
+		return defaultStorage;
+	}
+
+	try {
+		const obj = JSON.parse(value);
+		const result = StorageSchema.safeParse(obj);
+		if (!result.success) return defaultStorage;
+
+		return result.data;
+	} catch {
+		return defaultStorage;
+	}
+};
 
 export function useStorage() {
-	const [storage, setStorage] = useAtom(store);
+	const [storage, setStorage] = useAtom(storageAtom);
 
 	return {
 		storage,
