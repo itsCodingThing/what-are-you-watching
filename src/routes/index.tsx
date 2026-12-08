@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { FilmIcon, PlusIcon } from "lucide-react";
+import Header from "@/components/header";
 import { Button } from "@/components/ui/button";
 import WatchCard from "@/components/watch-card";
 import { useWatchlist } from "@/db";
@@ -8,32 +9,34 @@ export const Route = createFileRoute("/")({ component: Index, ssr: false });
 
 function Index() {
 	return (
-		<main className="mx-auto w-full px-4 pb-10 pt-10 sm:w-[70dvw]">
-			<section className="mb-10">
-				<p className="mb-2 text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">
-					Your library
-				</p>
-				<div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-					<div>
-						<h1 className="display-title text-3xl font-bold text-(--sea-ink) sm:text-4xl">
-							What are you watching?
-						</h1>
-						<p className="mt-2 max-w-2xl text-sm leading-6 text-(--sea-ink-soft) sm:text-base">
-							Keep track of movies and shows you want to watch, are watching, or
-							have finished.
-						</p>
+		<>
+			<Header />
+			<main className="mx-auto w-full px-4 pb-10 pt-10 sm:w-[70dvw]">
+				<section className="mb-10">
+					<p className="mb-2 text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">
+						Your library
+					</p>
+					<div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+						<div>
+							<h1 className="display-title text-3xl font-bold text-(--sea-ink) sm:text-4xl">
+								What are you watching?
+							</h1>
+							<p className="mt-2 max-w-2xl text-sm leading-6 text-(--sea-ink-soft) sm:text-base">
+								Keep track of movies and shows you want to watch, are watching,
+								or have finished.
+							</p>
+						</div>
+						<Button asChild className="w-full sm:w-auto">
+							<Link to="/search">
+								<PlusIcon data-icon="inline-start" />
+								Add title
+							</Link>
+						</Button>
 					</div>
-					<Button asChild className="w-full sm:w-auto">
-						<Link to="/search">
-							<PlusIcon data-icon="inline-start" />
-							Add title
-						</Link>
-					</Button>
-				</div>
-			</section>
-
-			<Watchlist />
-		</main>
+				</section>
+				<Watchlist />
+			</main>
+		</>
 	);
 }
 

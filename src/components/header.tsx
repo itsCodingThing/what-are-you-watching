@@ -1,0 +1,168 @@
+import { Link } from "@tanstack/react-router";
+import { atom, useAtom, useSetAtom } from "jotai";
+import {
+	FilmIcon,
+	type LucideIcon,
+	MenuIcon,
+	SearchIcon,
+	SettingsIcon,
+} from "lucide-react";
+import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
+import {
+	Sheet,
+	SheetClose,
+	SheetContent,
+	SheetDescription,
+	SheetHeader,
+	SheetTitle,
+	SheetTrigger,
+} from "@/components/ui/sheet";
+import ThemeToggle from "./ThemeToggle";
+
+type NavItem = {
+	to: "/" | "/search" | "/user";
+	label: string;
+	icon: LucideIcon;
+};
+
+const navItems: NavItem[] = [
+	{ to: "/", label: "Watchlist", icon: FilmIcon },
+	{ to: "/search", label: "Search", icon: SearchIcon },
+	{ to: "/user", label: "Settings", icon: SettingsIcon },
+];
+
+const headerStateAtom = atom({
+	isVisible: true,
+	menuOpen: false,
+});
+
+export function HideHeader() {
+	const setHeader = useSetAtom(headerStateAtom);
+
+	useEffect(() => {
+		setHeader((prev) => {
+			return {
+				...prev,
+				isVisible: false,
+			};
+		});
+
+		return () => {
+			setHeader((prev) => {
+				return {
+					...prev,
+					isVisible: true,
+				};
+			});
+		};
+	}, [setHeader]);
+
+	return null;
+}
+
+export default function Header() {
+	const [header, setHeader] = useAtom(headerStateAtom);
+
+	if (!header.isVisible) {
+		return null;
+	}
+
+	return (
+		<header className="sticky top-0 z-50 border-b border-(--line) bg-(--header-bg) backdrop-blur-lg">
+			<div className="mx-auto flex w-full items-center gap-3 px-4 py-3 sm:w-[70dvw] sm:py-4">
+				<Link
+					to="/"
+					aria-label="What are you watching — home"
+					className="inline-flex shrink-0 items-center gap-2 rounded-full border border-(--chip-line) bg-(--chip-bg) px-3 py-1.5 text-sm text-(--sea-ink) no-underline shadow-[0_8px_24px_rgba(30,90,72,0.08)] sm:px-4 sm:py-2"
+				>
+					<span className="h-2 w-2 animate-pulse rounded-full bg-[linear-gradient(90deg,#56c6be,#7ed3bf)]" />
+					WAYW
+				</Link>
+
+				<div className="ml-auto flex items-center gap-2">
+					<nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+						{navItems.map((item) => (
+							<NavLink key={item.to} item={item} />
+						))}
+					</nav>
+
+					<div className="ml-1 flex items-center gap-2 md:ml-2">
+						<ThemeToggle />
+
+						<Sheet
+							open={header.menuOpen}
+							onOpenChange={(open) => {
+								setHeader((prev) => ({
+									...prev,
+									menuOpen: open,
+								}));
+							}}
+						>
+							<SheetTrigger asChild>
+								<Button
+									type="button"
+									variant="outline"
+									size="icon"
+									className="md:hidden"
+									aria-label="Open navigation menu"
+								>
+									<MenuIcon />
+								</Button>
+							</SheetTrigger>
+							<SheetContent
+								side="right"
+								className="w-[min(18rem,85vw)] gap-0 p-0"
+							>
+								<SheetHeader className="border-b border-(--line) px-5 py-4">
+									<SheetTitle className="text-(--sea-ink)">Menu</SheetTitle>
+									<SheetDescription className="sr-only">
+										Links to the main pages of What Are You Watching.
+									</SheetDescription>
+								</SheetHeader>
+
+								<nav aria-label="Mobile" className="flex flex-col gap-1 p-3">
+									{navItems.map((item) => (
+										<SheetClose asChild key={item.to}>
+											<NavLink item={item} mobile />
+										</SheetClose>
+									))}
+								</nav>
+
+								<p className="mt-auto border-t border-(--line) px-5 py-4 text-xs text-(--sea-ink-soft)">
+									Keep track of everything you want to watch.
+								</p>
+							</SheetContent>
+						</Sheet>
+					</div>
+				</div>
+			</div>
+		</header>
+	);
+}
+
+const navLinkClass =
+	"flex items-center gap-2 text-sm font-medium text-(--sea-ink-soft) transition-colors hover:bg-(--link-bg-hover) hover:text-(--sea-ink) data-[status=active]:bg-(--chip-bg) data-[status=active]:text-(--sea-ink)";
+
+function NavLink({
+	item,
+	mobile = false,
+}: {
+	item: NavItem;
+	mobile?: boolean;
+}) {
+	return (
+		<Link
+			to={item.to}
+			activeOptions={{ exact: item.to === "/" }}
+			className={
+				mobile
+					? `min-h-11 w-full rounded-lg px-3 py-2 ${navLinkClass}`
+					: `rounded-full px-3 py-1.5 ${navLinkClass}`
+			}
+		>
+			<item.icon className="size-4 shrink-0" aria-hidden="true" />
+			{item.label}
+		</Link>
+	);
+}

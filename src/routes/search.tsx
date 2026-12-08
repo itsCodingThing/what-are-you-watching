@@ -29,12 +29,6 @@ function Search() {
 
 	return (
 		<main className="mx-auto w-full px-4 pb-10 pt-6 sm:w-[70dvw]">
-			<nav className="mb-6">
-				<Button asChild variant="ghost" size="sm" className="-ml-2">
-					<Link to="/">Back</Link>
-				</Button>
-			</nav>
-
 			<section className="mb-8">
 				<p className="mb-2 text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">
 					Discover
@@ -186,12 +180,18 @@ function ResultItem({ result }: ResultItemProps) {
 	return (
 		<Item key={result.id} variant="outline" size="sm" className="bg-card/60">
 			<ItemMedia variant="image" className="h-20 w-14 rounded-md bg-muted">
-				<img
-					src={result.poster_path}
-					alt={`${result.title} poster`}
-					className="h-full w-full object-cover"
-					loading="lazy"
-				/>
+				{result.poster_path ? (
+					<img
+						src={result.poster_path}
+						alt={`${result.title} poster`}
+						className="h-full w-full object-cover"
+						loading="lazy"
+					/>
+				) : (
+					<div className="flex h-full w-full items-center justify-center text-[10px] text-muted-foreground">
+						No image
+					</div>
+				)}
 			</ItemMedia>
 			<ItemContent className="min-w-0">
 				<div className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -215,6 +215,17 @@ function ResultItem({ result }: ResultItemProps) {
 					}}
 				>
 					{isSaved ? "Added" : "Add"}
+				</Button>
+				<Button
+					asChild
+					type="button"
+					variant="secondary"
+					size="sm"
+					onClick={() => {}}
+				>
+					<Link to="/watch/$id" params={{ id: result.id.toString() }}>
+						Visit
+					</Link>
 				</Button>
 			</ItemActions>
 		</Item>
