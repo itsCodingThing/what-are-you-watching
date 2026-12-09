@@ -1,13 +1,18 @@
+import { eq, useLiveQuery } from "@tanstack/react-db";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { FilmIcon, PlusIcon } from "lucide-react";
+import { useState } from "react";
 import Header from "@/components/header";
 import { Button } from "@/components/ui/button";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import WatchCard from "@/components/watch-card";
-import { useWatchlist } from "@/db";
+import { useWatchlist, WatchStatus, watchlistCollection } from "@/db";
 
 export const Route = createFileRoute("/")({ component: Index, ssr: false });
 
 function Index() {
+	const [tab, setTab] = useState("");
+
 	return (
 		<>
 			<Header />
@@ -41,11 +46,27 @@ function Index() {
 }
 
 function Watchlist() {
-	const { data, isLoading } = useWatchlist();
+	const watchStatus = ["all", ...WatchStatus];
+	const [displayStatus, setDisplayStatus] = useState("all");
+	const { data, isLoading } = useLiveQuery({
+		query: (q) => {
+			if (displayStatus === "all") {
+				return q.from({
+					wathclist: watchlistCollection,
+				});
+			}
+
+			return q
+				.from({
+					wathclist: watchlistCollection,
+				})
+				.where(({ wathclist }) => eq(wathclist.watch_status, displayStatus));
+		},
+	});
 
 	return (
 		<section>
-			<div className="mb-4 flex items-center justify-between gap-3">
+			<div className="mb-4 flex flex-col sm:flex-row items-center justify-between gap-3">
 				<div>
 					<h2 className="text-sm font-medium text-foreground">Watchlist</h2>
 					<p className="mt-1 text-xs text-muted-foreground">
@@ -54,6 +75,23 @@ function Watchlist() {
 							: `${data.length} saved titles`}
 					</p>
 				</div>
+
+				<ToggleGroup
+					variant="outline"
+					defaultValue="all"
+					type="single"
+					onValueChange={(value) => {
+						setDisplayStatus(value);
+					}}
+				>
+					{watchStatus.map((value) => {
+						return (
+							<ToggleGroupItem key={value} value={value}>
+								{value}
+							</ToggleGroupItem>
+						);
+					})}
+				</ToggleGroup>
 			</div>
 
 			{isLoading ? (

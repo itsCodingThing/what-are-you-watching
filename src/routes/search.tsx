@@ -164,13 +164,13 @@ type ResultItemProps = {
 function ResultItem({ result }: ResultItemProps) {
 	const [isSaved, setIsSaved] = useState(result.saved);
 	const { mutate } = useMutation({
-		mutationFn: async (result: SearchMovieResult) => {
+		mutationFn: async (payload: SearchMovieResult) => {
 			const tx = watchlistCollection.insert({
-				source_id: result.id.toString(),
-				title: result.title,
-				release_date: result.release_date,
-				overview: result.overview,
-				poster: result.poster_path,
+				source_id: payload.id.toString(),
+				title: payload.title,
+				release_date: payload.release_date,
+				overview: payload.overview,
+				poster: payload.poster_path,
 				watch_status: "planned",
 				createdAt: new Date(),
 			});

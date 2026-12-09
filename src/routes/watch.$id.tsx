@@ -5,7 +5,15 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeftIcon, CalendarIcon, ClockIcon, PlusIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { type InsertMovie, watchlistCollection } from "@/db";
+import {
+	Select,
+	SelectContent,
+	SelectGroup,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "@/components/ui/select";
+import { type InsertMovie, WatchStatus, watchlistCollection } from "@/db";
 import { searchMovieById } from "@/lib/tmdb";
 
 export const Route = createFileRoute("/watch/$id")({
@@ -112,11 +120,36 @@ function Watch() {
 								</div>
 
 								<div className="mt-6 flex flex-wrap items-center gap-3">
+									{savedData && (
+										<Select
+											defaultValue={savedData.watch_status}
+											onValueChange={(value: (typeof WatchStatus)[number]) => {
+												watchlistCollection.update(savedData.id, (doc) => {
+													doc.watch_status = value;
+												});
+											}}
+										>
+											<SelectTrigger className="w-45">
+												<SelectValue placeholder={savedData?.watch_status} />
+											</SelectTrigger>
+											<SelectContent>
+												<SelectGroup>
+													{WatchStatus.map((item) => {
+														return (
+															<SelectItem key={item} value={item}>
+																{item}
+															</SelectItem>
+														);
+													})}
+												</SelectGroup>
+											</SelectContent>
+										</Select>
+									)}
 									<Button
 										className="shadow-sm cursor-pointer"
 										disabled={isSaved}
 										type="button"
-										size="lg"
+										size="sm"
 										onClick={() =>
 											mutate({
 												source_id: data.id.toString(),

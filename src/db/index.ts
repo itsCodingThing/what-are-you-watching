@@ -14,13 +14,18 @@ const db = await createIndexedDB({
 	stores: ["watchlist"],
 });
 
+export const WatchStatus = [
+	"watching",
+	"completed",
+	"planned",
+	"dropped",
+] as const;
+
 export const SavedMovie = z.object({
 	...Movie.shape,
 	id: z.string().default(() => createId()),
 	source_id: z.string(),
-	watch_status: z
-		.enum(["watching", "completed", "planned", "dropped"])
-		.default("planned"),
+	watch_status: z.enum(WatchStatus).default("planned"),
 	createdAt: z.date().default(() => new Date()),
 });
 export type SavedMovie = z.output<typeof SavedMovie>;
