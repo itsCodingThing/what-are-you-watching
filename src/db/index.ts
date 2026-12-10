@@ -3,7 +3,6 @@ import {
 	createCollection,
 	createIndexedDB,
 	indexedDBCollectionOptions,
-	useLiveQuery,
 } from "@tanstack/react-db";
 import { z } from "zod";
 import { Movie } from "@/lib/types";
@@ -39,12 +38,3 @@ export const watchlistCollection = createCollection(
 		getKey: (item) => item.id,
 	}),
 );
-
-export function useWatchlist() {
-	return useLiveQuery({
-		query: (q) =>
-			q.from({
-				wathclist: watchlistCollection,
-			}),
-	});
-}

@@ -1,4 +1,4 @@
-import { queryOnce } from "@tanstack/db";
+import { queryOnce, SchemaValidationError } from "@tanstack/db";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { FilmIcon, SearchIcon } from "lucide-react";
@@ -172,7 +172,6 @@ function ResultItem({ result }: ResultItemProps) {
 				overview: payload.overview,
 				poster: payload.poster_path,
 				watch_status: "planned",
-				createdAt: new Date(),
 			});
 
 			await tx.when("settled");

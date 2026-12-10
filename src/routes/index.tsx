@@ -6,13 +6,11 @@ import Header from "@/components/header";
 import { Button } from "@/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import WatchCard from "@/components/watch-card";
-import { useWatchlist, WatchStatus, watchlistCollection } from "@/db";
+import { WatchStatus, watchlistCollection } from "@/db";
 
 export const Route = createFileRoute("/")({ component: Index, ssr: false });
 
 function Index() {
-	const [tab, setTab] = useState("");
-
 	return (
 		<>
 			<Header />
@@ -50,17 +48,19 @@ function Watchlist() {
 	const [displayStatus, setDisplayStatus] = useState("all");
 	const { data, isLoading } = useLiveQuery({
 		query: (q) => {
+			const from = q
+				.from({
+					watchlist: watchlistCollection,
+				})
+				.orderBy(({ watchlist }) => watchlist.createdAt, "desc");
+
 			if (displayStatus === "all") {
-				return q.from({
-					wathclist: watchlistCollection,
-				});
+				return from;
 			}
 
-			return q
-				.from({
-					wathclist: watchlistCollection,
-				})
-				.where(({ wathclist }) => eq(wathclist.watch_status, displayStatus));
+			return from.where(({ watchlist }) =>
+				eq(watchlist.watch_status, displayStatus),
+			);
 		},
 	});
 
@@ -86,7 +86,11 @@ function Watchlist() {
 				>
 					{watchStatus.map((value) => {
 						return (
-							<ToggleGroupItem key={value} value={value}>
+							<ToggleGroupItem
+								className="cursor-pointer"
+								key={value}
+								value={value}
+							>
 								{value}
 							</ToggleGroupItem>
 						);

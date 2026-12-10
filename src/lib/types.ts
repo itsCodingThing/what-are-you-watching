@@ -1,12 +1,11 @@
 import { z } from "zod";
 
 export const Movie = z.object({
-	title: z.string(),
-	release_date: z.string(),
+	title: z.string().default(""),
+	release_date: z.string().default(""),
 	overview: z.string().default(""),
-	poster: z.string(),
+	poster: z.string().default(""),
 	popularity: z.number().default(0),
-	status: z.string().default(""),
 	runtime: z.number().default(0),
 	genres: z.array(z.string()).default([]),
 });

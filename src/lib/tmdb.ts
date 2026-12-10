@@ -1,4 +1,4 @@
-import ky from "ky";
+import ky, { SchemaValidationError } from "ky";
 import { z } from "zod";
 import { AppError } from "./error";
 import { readStorage } from "./storage";
@@ -25,16 +25,28 @@ const tmdbApi = ky.create({
 				request.headers.set("Authorization", bearer);
 			},
 		],
+		beforeError: [
+			({ error }) => {
+				return error;
+			},
+		],
 	},
 });
 
 const TmdbMovie = z.object({
 	...Movie.omit({ poster: true, genres: true }).shape,
 	id: z.number(),
-	poster_path: z.string().transform((path) => `${posterImageUrl}${path}`),
+	imdb_id: z.string(),
+	poster_path: z
+		.string()
+		.default("")
+		.nullish()
+		.transform((path) => `${posterImageUrl}${path}`),
 	backdrop_path: z
 		.string()
-		.transform((path) => (path ? `${backdropImageUrl}${path}` : null)),
+		.default("")
+		.nullish()
+		.transform((path) => `${backdropImageUrl}${path}`),
 	genres: z
 		.array(
 			z.object({
@@ -43,7 +55,6 @@ const TmdbMovie = z.object({
 			}),
 		)
 		.default([]),
-	imdb_id: z.string(),
 });
 export type TmdbMovie = z.output<typeof TmdbMovie>;
 
@@ -64,7 +75,7 @@ const SearchMovieResponse = z.object({
 	total_pages: z.number(),
 	total_results: z.number(),
 	page: z.number(),
-	results: z.array(SearchMovieResult),
+	results: z.array(SearchMovieResult).default([]),
 });
 export type SearchMovieResponse = z.output<typeof SearchMovieResponse>;
 

@@ -120,7 +120,7 @@ function Watch() {
 								</div>
 
 								<div className="mt-6 flex flex-wrap items-center gap-3">
-									{savedData && (
+									{savedData ? (
 										<Select
 											defaultValue={savedData.watch_status}
 											onValueChange={(value: (typeof WatchStatus)[number]) => {
@@ -129,14 +129,18 @@ function Watch() {
 												});
 											}}
 										>
-											<SelectTrigger className="w-45">
+											<SelectTrigger className="w-45 cursor-pointer">
 												<SelectValue placeholder={savedData?.watch_status} />
 											</SelectTrigger>
 											<SelectContent>
 												<SelectGroup>
 													{WatchStatus.map((item) => {
 														return (
-															<SelectItem key={item} value={item}>
+															<SelectItem
+																key={item}
+																value={item}
+																className="cursor-pointer"
+															>
 																{item}
 															</SelectItem>
 														);
@@ -144,31 +148,26 @@ function Watch() {
 												</SelectGroup>
 											</SelectContent>
 										</Select>
+									) : (
+										<Button
+											className="shadow-sm cursor-pointer"
+											disabled={isSaved}
+											type="button"
+											size="sm"
+											onClick={() =>
+												mutate({
+													source_id: data.id.toString(),
+													title: data.title,
+													release_date: data.release_date,
+													overview: data.overview,
+													poster: data.poster_path,
+												})
+											}
+										>
+											<PlusIcon data-icon="inline-start" />
+											Add to watchlist
+										</Button>
 									)}
-									<Button
-										className="shadow-sm cursor-pointer"
-										disabled={isSaved}
-										type="button"
-										size="sm"
-										onClick={() =>
-											mutate({
-												source_id: data.id.toString(),
-												title: data.title,
-												release_date: data.release_date,
-												overview: data.overview,
-												poster: data.poster_path,
-											})
-										}
-									>
-										{isSaved ? (
-											"Saved"
-										) : (
-											<>
-												<PlusIcon data-icon="inline-start" />
-												Add to watchlist
-											</>
-										)}
-									</Button>
 								</div>
 							</div>
 						</div>
