@@ -57,9 +57,9 @@ function Watch() {
 		<main className="mx-auto w-full px-4 pb-10 pt-6 sm:w-[70dvw]">
 			<nav className="mb-5">
 				<Button asChild variant="ghost" size="sm" className="-ml-2">
-					<Link to="/search">
+					<Link to="/">
 						<ArrowLeftIcon data-icon="inline-start" />
-						Back to search
+						Back to Home
 					</Link>
 				</Button>
 			</nav>
@@ -116,7 +116,6 @@ function Watch() {
 											{runtime}
 										</span>
 									) : null}
-									{data.status ? <span>{data.status}</span> : null}
 								</div>
 
 								<div className="mt-6 flex flex-wrap items-center gap-3">
@@ -214,12 +213,6 @@ function Watch() {
 								Runtime
 							</p>
 							<p className="mt-1 text-foreground">{runtime || "Unknown"}</p>
-						</div>
-						<div>
-							<p className="text-xs font-medium uppercase tracking-[0.12em] text-muted-foreground">
-								Status
-							</p>
-							<p className="mt-1 text-foreground">{data.status || "Unknown"}</p>
 						</div>
 						{data.imdb_id ? (
 							<div>

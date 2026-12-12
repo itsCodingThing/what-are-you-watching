@@ -2,8 +2,10 @@ import { eq, useLiveQuery } from "@tanstack/react-db";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { FilmIcon, PlusIcon } from "lucide-react";
 import { useState } from "react";
+import Footer from "@/components/footer";
 import Header from "@/components/header";
 import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import WatchCard from "@/components/watch-card";
 import { WatchStatus, watchlistCollection } from "@/db";
@@ -39,6 +41,7 @@ function Index() {
 				</section>
 				<Watchlist />
 			</main>
+			<Footer />
 		</>
 	);
 }
@@ -66,7 +69,7 @@ function Watchlist() {
 
 	return (
 		<section>
-			<div className="mb-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+			<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
 				<div>
 					<h2 className="text-sm font-medium text-foreground">Watchlist</h2>
 					<p className="mt-1 text-xs text-muted-foreground">
@@ -77,17 +80,20 @@ function Watchlist() {
 				</div>
 
 				<ToggleGroup
+					className="flex-wrap"
 					variant="outline"
 					defaultValue="all"
 					type="single"
 					onValueChange={(value) => {
 						setDisplayStatus(value);
 					}}
+					spacing={2}
+					size="lg"
 				>
 					{watchStatus.map((value) => {
 						return (
 							<ToggleGroupItem
-								className="cursor-pointer"
+								className="cursor-pointer text-xl rounded-3xl sm:text-sm sm:rounded-sm"
 								key={value}
 								value={value}
 							>
@@ -97,6 +103,8 @@ function Watchlist() {
 					})}
 				</ToggleGroup>
 			</div>
+
+			<Separator className="my-5" />
 
 			{isLoading ? (
 				<WatchlistSkeleton />

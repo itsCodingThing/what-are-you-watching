@@ -1,4 +1,4 @@
-import { queryOnce, SchemaValidationError } from "@tanstack/db";
+import { queryOnce } from "@tanstack/db";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { FilmIcon, SearchIcon } from "lucide-react";
@@ -65,7 +65,11 @@ function Search() {
 								autoComplete="off"
 								className="h-10"
 							/>
-							<Button type="submit" variant="outline" className="h-10 px-4">
+							<Button
+								type="submit"
+								variant="outline"
+								className="h-10 px-4 cursor-pointer"
+							>
 								<SearchIcon data-icon="inline-start" />
 								Search
 							</Button>
@@ -76,8 +80,7 @@ function Search() {
 					Try searching by title, like &ldquo;The Grand Escape&rdquo;.
 				</p>
 			</section>
-
-			<SearchMovie query={search} />
+			{search.length > 0 && <SearchMovie query={search} />}
 		</main>
 	);
 }
@@ -214,6 +217,7 @@ function ResultItem({ result }: ResultItemProps) {
 			</ItemContent>
 			<ItemActions className="ml-auto self-center">
 				<Button
+					className="cursor-pointer"
 					type="button"
 					variant="secondary"
 					size="sm"
@@ -222,7 +226,7 @@ function ResultItem({ result }: ResultItemProps) {
 						mutate(result);
 					}}
 				>
-					{isSaved ? "Added" : "Add"}
+					Add
 				</Button>
 				<Button asChild type="button" variant="secondary" size="sm">
 					<Link to="/watch/$id" params={{ id: result.id.toString() }}>
