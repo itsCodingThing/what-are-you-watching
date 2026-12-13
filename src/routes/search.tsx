@@ -1,6 +1,7 @@
 import { queryOnce } from "@tanstack/db";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { Image } from "@unpic/react";
 import { FilmIcon, SearchIcon } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -192,10 +193,12 @@ function ResultItem({ result }: ResultItemProps) {
 		<Item key={result.id} variant="outline" size="sm" className="bg-card/60">
 			<ItemMedia variant="image" className="h-20 w-14 rounded-md bg-muted">
 				{result.poster_path ? (
-					<img
+					<Image
 						src={result.poster_path}
 						alt={`${result.title} poster`}
 						className="h-full w-full object-cover"
+						width={56}
+						height={80}
 						loading="lazy"
 					/>
 				) : (

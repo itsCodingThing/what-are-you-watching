@@ -2,6 +2,7 @@ import { eq } from "@tanstack/db";
 import { useLiveQuery } from "@tanstack/react-db";
 import { useMutation } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { Image } from "@unpic/react";
 import { ArrowLeftIcon, CalendarIcon, ClockIcon, PlusIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -67,11 +68,13 @@ function Watch() {
 			<section className="overflow-hidden rounded-2xl border border-(--line) bg-card/70 shadow-[0_16px_40px_rgba(23,58,64,0.08)]">
 				<div className="relative isolate overflow-hidden border-b border-(--line)">
 					{data.backdrop_path ? (
-						<img
+						<Image
 							src={data.backdrop_path}
 							alt=""
 							aria-hidden="true"
 							className="absolute inset-0 h-full w-full object-cover"
+							width={1280}
+							height={720}
 						/>
 					) : (
 						<div className="absolute inset-0 bg-[linear-gradient(135deg,var(--hero-a),var(--hero-b),transparent)]" />
@@ -82,10 +85,12 @@ function Watch() {
 							<div className="w-[180px] sm:w-[220px] md:w-full">
 								<div className="aspect-[2/3] overflow-hidden rounded-xl border border-white/15 bg-muted shadow-[0_20px_50px_rgba(0,0,0,0.28)]">
 									{data.poster_path ? (
-										<img
+										<Image
 											src={data.poster_path}
 											alt={`${data.title} poster`}
 											className="h-full w-full object-cover"
+											width={240}
+											height={360}
 										/>
 									) : (
 										<div className="flex h-full items-center justify-center p-6 text-center text-sm text-muted-foreground">

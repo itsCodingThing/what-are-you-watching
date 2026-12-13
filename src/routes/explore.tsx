@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { Image } from "@unpic/react";
 import {
 	CircleAlertIcon,
 	FilmIcon,
@@ -286,10 +287,12 @@ function MovieCard({ movie, rank }: { movie: ExploreMovie; rank?: number }) {
 		>
 			<div className="relative aspect-2/3 overflow-hidden rounded-xl border border-(--line) bg-muted shadow-sm transition-shadow duration-200 group-hover:shadow-md">
 				{movie.poster_path ? (
-					<img
+					<Image
 						src={movie.poster_path}
 						alt={`${movie.title} poster`}
 						className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+						width={160}
+						height={240}
 						loading="lazy"
 					/>
 				) : (

@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { Image } from "@unpic/react";
 import { FilmIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import type { SavedMovie } from "@/db";
@@ -30,10 +31,12 @@ export default function WatchCard({ item }: { item: SavedMovie }) {
 		>
 			<div className="relative aspect-2/3 overflow-hidden bg-muted">
 				{item.poster ? (
-					<img
+					<Image
 						src={item.poster}
 						alt={`${item.title} poster`}
 						className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+						width={160}
+						height={240}
 						loading="lazy"
 					/>
 				) : (
