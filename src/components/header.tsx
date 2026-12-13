@@ -1,13 +1,14 @@
 import { Link } from "@tanstack/react-router";
 import { atom, useAtom, useSetAtom } from "jotai";
+import type { LucideIcon } from "lucide-react";
+import { useEffect } from "react";
 import {
 	FilmIcon,
-	type LucideIcon,
 	MenuIcon,
 	SearchIcon,
 	SettingsIcon,
-} from "lucide-react";
-import { useEffect, useState } from "react";
+	TelescopeIcon,
+} from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import {
 	Sheet,
@@ -20,8 +21,11 @@ import {
 } from "@/components/ui/sheet";
 import ThemeToggle from "./ThemeToggle";
 
+const NavRoutes = ["/", "/search", "/user", "/explore"] as const;
+type NavRoute = (typeof NavRoutes)[number];
+
 type NavItem = {
-	to: "/" | "/search" | "/user";
+	to: NavRoute;
 	label: string;
 	icon: LucideIcon;
 };
@@ -29,6 +33,7 @@ type NavItem = {
 const navItems: NavItem[] = [
 	{ to: "/", label: "Watchlist", icon: FilmIcon },
 	{ to: "/search", label: "Search", icon: SearchIcon },
+	{ to: "/explore", label: "Explore", icon: TelescopeIcon },
 	{ to: "/user", label: "Settings", icon: SettingsIcon },
 ];
 
@@ -153,7 +158,7 @@ function NavLink({
 }) {
 	return (
 		<Link
-			to={item.to}
+			to={item.to as string}
 			activeOptions={{ exact: item.to === "/" }}
 			className={
 				mobile

@@ -1,8 +1,7 @@
-import ky, { SchemaValidationError } from "ky";
+import ky from "ky";
 import { z } from "zod";
 import { AppError } from "./error";
 import { readStorage } from "./storage";
-import { Movie } from "./types";
 
 const baseUrl = "https://api.themoviedb.org";
 const posterImageUrl = "https://image.tmdb.org/t/p/w500";
@@ -34,9 +33,14 @@ const tmdbApi = ky.create({
 });
 
 const TmdbMovie = z.object({
-	...Movie.omit({ poster: true, genres: true }).shape,
+	title: z.string().default(""),
+	release_date: z.string().default(""),
+	overview: z.string().default(""),
+	poster: z.string().default(""),
+	popularity: z.number().default(0),
+	runtime: z.number().default(0),
 	id: z.number(),
-	imdb_id: z.string(),
+	imdb_id: z.string().default(""),
 	poster_path: z
 		.string()
 		.default("")
@@ -69,7 +73,6 @@ const SearchMovieResult = TmdbMovie.pick({
 	release_date: true,
 	poster_path: true,
 });
-export type SearchMovieResult = z.output<typeof SearchMovieResult>;
 
 const SearchMovieResponse = z.object({
 	total_pages: z.number(),
@@ -77,7 +80,6 @@ const SearchMovieResponse = z.object({
 	page: z.number(),
 	results: z.array(SearchMovieResult).default([]),
 });
-export type SearchMovieResponse = z.output<typeof SearchMovieResponse>;
 
 export async function searchMovie(payload: z.input<typeof SearchMovieQuery>) {
 	return await tmdbApi("/3/search/movie", {
@@ -91,4 +93,37 @@ export async function searchMovieById(id: string) {
 	return await tmdbApi(`/3/movie/${id}`, {
 		method: "get",
 	}).json(SearchMovieByIdResponse);
+}
+
+const ExploreMovieResponse = z.object({
+	page: z.number(),
+	total_pages: z.number(),
+	total_results: z.number(),
+	results: z.array(
+		TmdbMovie.pick({
+			id: true,
+			title: true,
+			release_date: true,
+			poster_path: true,
+		}),
+	),
+});
+
+export async function exploreMovies() {
+	const upcomingMovies =
+		await tmdbApi("/3/movie/upcoming").json(ExploreMovieResponse);
+	const popularMovies =
+		await tmdbApi("/3/movie/popular").json(ExploreMovieResponse);
+	const trendingMovies = await tmdbApi("/3/trending/movie/week").json(
+		ExploreMovieResponse,
+	);
+	const topRatedMovies =
+		await tmdbApi("/3/movie/top_rated").json(ExploreMovieResponse);
+
+	return {
+		upcoming: upcomingMovies,
+		popular: popularMovies,
+		trending: trendingMovies,
+		topRated: topRatedMovies,
+	};
 }

@@ -1,0 +1,339 @@
+import { useQuery } from "@tanstack/react-query";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import {
+	CircleAlertIcon,
+	FilmIcon,
+	RefreshCwIcon,
+	TelescopeIcon,
+} from "lucide-react";
+import Footer from "@/components/footer";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+	Carousel,
+	CarouselContent,
+	CarouselItem,
+	CarouselNext,
+	CarouselPrevious,
+} from "@/components/ui/carousel";
+import { exploreMovies } from "@/lib/tmdb";
+
+export const Route = createFileRoute("/explore")({
+	component: Explore,
+	ssr: false,
+});
+
+type ExploreData = Awaited<ReturnType<typeof exploreMovies>>;
+type ExploreMovie = ExploreData["trending"]["results"][number];
+
+const movieSections = [
+	{
+		key: "trending",
+		title: "Trending this week",
+		description: "The movies everyone is watching right now.",
+	},
+	{
+		key: "popular",
+		title: "Popular now",
+		description: "The titles getting the most attention today.",
+	},
+	{
+		key: "topRated",
+		title: "Top rated",
+		description: "Highly rated movies worth adding to your list.",
+	},
+	{
+		key: "upcoming",
+		title: "Coming soon",
+		description: "Upcoming releases to keep an eye on.",
+	},
+] as const satisfies readonly {
+	key: keyof ExploreData;
+	title: string;
+	description: string;
+}[];
+
+const skeletonSections = ["one", "two", "three"] as const;
+const skeletonCards = ["one", "two", "three", "four", "five", "six"] as const;
+
+function Explore() {
+	const { data, isPending, isError, error, isFetching, refetch } = useQuery({
+		queryKey: ["explore-movies"],
+		queryFn: () => exploreMovies(),
+	});
+
+	return (
+		<>
+			<main className="mx-auto w-full px-4 pb-10 pt-10 sm:w-[70dvw]">
+				<section className="mb-10">
+					<p className="mb-2 text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">
+						Discover
+					</p>
+					<div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+						<div>
+							<h1 className="display-title text-3xl font-bold text-(--sea-ink) sm:text-4xl">
+								Explore movies
+							</h1>
+							<p className="mt-2 max-w-2xl text-sm leading-6 text-(--sea-ink-soft) sm:text-base">
+								Browse what is trending, popular, coming soon and critically
+								acclaimed. Tap a poster to see more and add it to your
+								watchlist.
+							</p>
+						</div>
+						<Badge
+							variant="outline"
+							className="w-fit shrink-0 rounded-full border-(--chip-line) bg-(--chip-bg) px-3 py-1 font-normal text-(--sea-ink-soft)"
+						>
+							<TelescopeIcon aria-hidden="true" />
+							Powered by TMDB
+						</Badge>
+					</div>
+				</section>
+
+				{isPending ? (
+					<ExploreSkeleton />
+				) : isError ? (
+					<ExploreError
+						message={error.message}
+						isRetrying={isFetching}
+						onRetry={() => {
+							refetch();
+						}}
+					/>
+				) : data ? (
+					<ExploreContent data={data} />
+				) : null}
+			</main>
+			<Footer />
+		</>
+	);
+}
+
+function ExploreContent({ data }: { data: ExploreData }) {
+	const hasMovies = movieSections.some(
+		(section) => data[section.key].results.length > 0,
+	);
+
+	if (!hasMovies) {
+		return <ExploreEmpty />;
+	}
+
+	return (
+		<div className="flex flex-col gap-10 sm:gap-12">
+			{movieSections.map((section) => (
+				<MovieSection
+					key={section.key}
+					id={section.key}
+					title={section.title}
+					description={section.description}
+					movies={data[section.key].results}
+					showRank={section.key === "trending"}
+				/>
+			))}
+		</div>
+	);
+}
+
+type MovieSectionProps = {
+	id: string;
+	title: string;
+	description: string;
+	movies: ExploreMovie[];
+	showRank?: boolean;
+};
+
+function MovieSection({
+	id,
+	title,
+	description,
+	movies,
+	showRank = false,
+}: MovieSectionProps) {
+	if (movies.length === 0) {
+		return null;
+	}
+
+	return (
+		<section aria-labelledby={`explore-${id}`}>
+			<div className="mb-4 flex items-end justify-between gap-3">
+				<div className="min-w-0">
+					<h2
+						id={`explore-${id}`}
+						className="text-lg font-semibold tracking-tight text-foreground sm:text-xl"
+					>
+						{title}
+					</h2>
+					<p className="mt-1 text-xs leading-5 text-muted-foreground sm:text-sm">
+						{description}
+					</p>
+				</div>
+				<div className="flex shrink-0 items-center gap-2">
+					<span className="text-[11px] text-muted-foreground sm:hidden">
+						Swipe &rarr;
+					</span>
+					<Badge
+						variant="secondary"
+						className="hidden rounded-full font-normal sm:inline-flex"
+					>
+						{movies.length} titles
+					</Badge>
+				</div>
+			</div>
+
+			<Carousel opts={{ align: "start" }} aria-labelledby={`explore-${id}`}>
+				<CarouselContent className="-ml-3 sm:-ml-4">
+					{movies.map((movie, index) => (
+						<CarouselItem
+							key={movie.id}
+							className="basis-32 pl-3 sm:basis-40 sm:pl-4"
+						>
+							<MovieCard movie={movie} rank={showRank ? index + 1 : null} />
+						</CarouselItem>
+					))}
+				</CarouselContent>
+				<CarouselPrevious className="hidden sm:inline-flex" />
+				<CarouselNext className="hidden sm:inline-flex" />
+			</Carousel>
+		</section>
+	);
+}
+
+type MovieCardProps = {
+	movie: ExploreMovie;
+	rank: number | null;
+};
+
+function MovieCard({ movie, rank }: MovieCardProps) {
+	const year = movie.release_date?.slice(0, 4);
+
+	return (
+		<Link
+			to="/watch/$id"
+			params={{ id: movie.id.toString() }}
+			aria-label={`${movie.title}${year ? ` (${year})` : ""}`}
+			className="group block rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+		>
+			<div className="relative aspect-2/3 overflow-hidden rounded-xl border border-(--line) bg-muted shadow-sm transition-shadow duration-200 group-hover:shadow-md">
+				{movie.poster_path ? (
+					<img
+						src={movie.poster_path}
+						alt={`${movie.title} poster`}
+						className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+						loading="lazy"
+					/>
+				) : (
+					<div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[linear-gradient(135deg,var(--hero-a),var(--hero-b))] p-3 text-center text-[11px] text-muted-foreground">
+						<FilmIcon className="size-6" aria-hidden="true" />
+						<span>No poster</span>
+					</div>
+				)}
+
+				{rank !== null ? (
+					<span className="absolute left-2 top-2 inline-flex size-6 items-center justify-center rounded-full border border-white/25 bg-black/60 text-[11px] font-semibold text-white shadow-sm backdrop-blur-sm">
+						{rank}
+					</span>
+				) : null}
+
+				<span className="absolute inset-x-0 bottom-0 hidden bg-[linear-gradient(180deg,transparent,rgba(0,0,0,0.8))] px-3 pb-3 pt-8 text-xs font-medium text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100 sm:block">
+					View details
+				</span>
+			</div>
+			<p className="mt-2 line-clamp-2 text-sm font-medium leading-5 text-foreground transition-colors group-hover:text-(--lagoon-deep)">
+				{movie.title}
+			</p>
+			<p className="mt-0.5 text-xs text-muted-foreground">
+				{year || "Release TBA"}
+			</p>
+		</Link>
+	);
+}
+
+function ExploreSkeleton() {
+	return (
+		<div
+			className="flex flex-col gap-10 sm:gap-12"
+			role="status"
+			aria-label="Loading explore movies"
+		>
+			{skeletonSections.map((section) => (
+				<section key={section}>
+					<div className="mb-4 space-y-2">
+						<div className="h-5 w-40 animate-pulse rounded bg-muted" />
+						<div className="h-3 w-56 max-w-full animate-pulse rounded bg-muted" />
+					</div>
+					<div className="no-scrollbar -mx-4 flex gap-3 overflow-hidden px-4 pb-2 sm:mx-0 sm:gap-4 sm:px-0">
+						{skeletonCards.map((card) => (
+							<div key={card} className="w-32 shrink-0 sm:w-40">
+								<div className="aspect-2/3 animate-pulse rounded-xl bg-muted" />
+								<div className="mt-2 h-4 w-3/4 animate-pulse rounded bg-muted" />
+								<div className="mt-1.5 h-3 w-1/3 animate-pulse rounded bg-muted" />
+							</div>
+						))}
+					</div>
+				</section>
+			))}
+			<span className="sr-only">Loading explore movies...</span>
+		</div>
+	);
+}
+
+type ExploreErrorProps = {
+	message: string;
+	isRetrying: boolean;
+	onRetry: () => void;
+};
+
+function ExploreError({ message, isRetrying, onRetry }: ExploreErrorProps) {
+	return (
+		<div className="flex flex-col items-center justify-center rounded-xl border border-dashed bg-card/30 px-6 py-14 text-center">
+			<div className="mb-4 flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
+				<CircleAlertIcon className="size-5" aria-hidden="true" />
+			</div>
+			<h2 className="text-base font-medium text-foreground">
+				We couldn&apos;t load explore
+			</h2>
+			<p className="mt-2 max-w-md text-sm leading-6 text-muted-foreground">
+				{message ||
+					"Something went wrong while loading movies. Please try again."}
+			</p>
+			<div className="mt-5 flex flex-col gap-2 sm:flex-row">
+				<Button
+					type="button"
+					variant="outline"
+					className="cursor-pointer"
+					disabled={isRetrying}
+					onClick={onRetry}
+				>
+					<RefreshCwIcon
+						data-icon="inline-start"
+						className={isRetrying ? "animate-spin" : undefined}
+					/>
+					{isRetrying ? "Trying again..." : "Try again"}
+				</Button>
+				<Button asChild variant="ghost">
+					<Link to="/user">API settings</Link>
+				</Button>
+			</div>
+		</div>
+	);
+}
+
+function ExploreEmpty() {
+	return (
+		<div className="flex flex-col items-center justify-center rounded-xl border border-dashed bg-card/30 px-6 py-14 text-center">
+			<div className="mb-4 flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
+				<FilmIcon className="size-5" aria-hidden="true" />
+			</div>
+			<h2 className="text-base font-medium text-foreground">
+				No movies available
+			</h2>
+			<p className="mt-2 max-w-md text-sm leading-6 text-muted-foreground">
+				TMDB did not return any titles right now. Check back later or search for
+				a specific movie.
+			</p>
+			<Button asChild variant="outline" className="mt-5">
+				<Link to="/search">Search movies</Link>
+			</Button>
+		</div>
+	);
+}
