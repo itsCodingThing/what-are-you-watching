@@ -26,33 +26,6 @@ export const Route = createFileRoute("/explore")({
 type ExploreData = Awaited<ReturnType<typeof exploreMovies>>;
 type ExploreMovie = ExploreData["trending"]["results"][number];
 
-const movieSections = [
-	{
-		key: "trending",
-		title: "Trending this week",
-		description: "The movies everyone is watching right now.",
-	},
-	{
-		key: "popular",
-		title: "Popular now",
-		description: "The titles getting the most attention today.",
-	},
-	{
-		key: "topRated",
-		title: "Top rated",
-		description: "Highly rated movies worth adding to your list.",
-	},
-	{
-		key: "upcoming",
-		title: "Coming soon",
-		description: "Upcoming releases to keep an eye on.",
-	},
-] as const satisfies readonly {
-	key: keyof ExploreData;
-	title: string;
-	description: string;
-}[];
-
 const skeletonSections = ["one", "two", "three"] as const;
 const skeletonCards = ["one", "two", "three", "four", "five", "six"] as const;
 
@@ -89,10 +62,8 @@ function Explore() {
 						</Badge>
 					</div>
 				</section>
-
-				{isPending ? (
-					<ExploreSkeleton />
-				) : isError ? (
+				{isPending && <ExploreSkeleton />}
+				{isError && (
 					<ExploreError
 						message={error.message}
 						isRetrying={isFetching}
@@ -100,9 +71,8 @@ function Explore() {
 							refetch();
 						}}
 					/>
-				) : data ? (
-					<ExploreContent data={data} />
-				) : null}
+				)}
+				{data && <ExploreContent data={data} />}
 			</main>
 			<Footer />
 		</>
@@ -110,9 +80,12 @@ function Explore() {
 }
 
 function ExploreContent({ data }: { data: ExploreData }) {
-	const hasMovies = movieSections.some(
-		(section) => data[section.key].results.length > 0,
-	);
+	const hasMovies = [
+		data.trending.results,
+		data.popular.results,
+		data.topRated.results,
+		data.upcoming.results,
+	].some((movies) => movies.length > 0);
 
 	if (!hasMovies) {
 		return <ExploreEmpty />;
@@ -120,51 +93,31 @@ function ExploreContent({ data }: { data: ExploreData }) {
 
 	return (
 		<div className="flex flex-col gap-10 sm:gap-12">
-			{movieSections.map((section) => (
-				<MovieSection
-					key={section.key}
-					id={section.key}
-					title={section.title}
-					description={section.description}
-					movies={data[section.key].results}
-					showRank={section.key === "trending"}
-				/>
-			))}
+			<TrendingSection movies={data.trending.results} />
+			<PopularSection movies={data.popular.results} />
+			<TopRatedSection movies={data.topRated.results} />
+			<UpcomingSection movies={data.upcoming.results} />
 		</div>
 	);
 }
 
-type MovieSectionProps = {
-	id: string;
-	title: string;
-	description: string;
-	movies: ExploreMovie[];
-	showRank?: boolean;
-};
-
-function MovieSection({
-	id,
-	title,
-	description,
-	movies,
-	showRank = false,
-}: MovieSectionProps) {
+function TrendingSection({ movies }: { movies: ExploreMovie[] }) {
 	if (movies.length === 0) {
 		return null;
 	}
 
 	return (
-		<section aria-labelledby={`explore-${id}`}>
+		<section aria-labelledby="explore-trending">
 			<div className="mb-4 flex items-end justify-between gap-3">
 				<div className="min-w-0">
 					<h2
-						id={`explore-${id}`}
+						id="explore-trending"
 						className="text-lg font-semibold tracking-tight text-foreground sm:text-xl"
 					>
-						{title}
+						Trending this week
 					</h2>
 					<p className="mt-1 text-xs leading-5 text-muted-foreground sm:text-sm">
-						{description}
+						The movies everyone is watching right now.
 					</p>
 				</div>
 				<div className="flex shrink-0 items-center gap-2">
@@ -180,30 +133,148 @@ function MovieSection({
 				</div>
 			</div>
 
-			<Carousel opts={{ align: "start" }} aria-labelledby={`explore-${id}`}>
-				<CarouselContent className="-ml-3 sm:-ml-4">
-					{movies.map((movie, index) => (
-						<CarouselItem
-							key={movie.id}
-							className="basis-32 pl-3 sm:basis-40 sm:pl-4"
-						>
-							<MovieCard movie={movie} rank={showRank ? index + 1 : null} />
-						</CarouselItem>
-					))}
-				</CarouselContent>
-				<CarouselPrevious className="hidden sm:inline-flex" />
-				<CarouselNext className="hidden sm:inline-flex" />
-			</Carousel>
+			<MovieCarousel movies={movies} showRank />
 		</section>
 	);
 }
 
-type MovieCardProps = {
-	movie: ExploreMovie;
-	rank: number | null;
-};
+function PopularSection({ movies }: { movies: ExploreMovie[] }) {
+	if (movies.length === 0) {
+		return null;
+	}
 
-function MovieCard({ movie, rank }: MovieCardProps) {
+	return (
+		<section aria-labelledby="explore-popular">
+			<div className="mb-4 flex items-end justify-between gap-3">
+				<div className="min-w-0">
+					<h2
+						id="explore-popular"
+						className="text-lg font-semibold tracking-tight text-foreground sm:text-xl"
+					>
+						Popular now
+					</h2>
+					<p className="mt-1 text-xs leading-5 text-muted-foreground sm:text-sm">
+						The titles getting the most attention today.
+					</p>
+				</div>
+				<div className="flex shrink-0 items-center gap-2">
+					<span className="text-[11px] text-muted-foreground sm:hidden">
+						Swipe &rarr;
+					</span>
+					<Badge
+						variant="secondary"
+						className="hidden rounded-full font-normal sm:inline-flex"
+					>
+						{movies.length} titles
+					</Badge>
+				</div>
+			</div>
+
+			<MovieCarousel movies={movies} />
+		</section>
+	);
+}
+
+function TopRatedSection({ movies }: { movies: ExploreMovie[] }) {
+	if (movies.length === 0) {
+		return null;
+	}
+
+	return (
+		<section aria-labelledby="explore-top-rated">
+			<div className="mb-4 flex items-end justify-between gap-3">
+				<div className="min-w-0">
+					<h2
+						id="explore-top-rated"
+						className="text-lg font-semibold tracking-tight text-foreground sm:text-xl"
+					>
+						Top rated
+					</h2>
+					<p className="mt-1 text-xs leading-5 text-muted-foreground sm:text-sm">
+						Highly rated movies worth adding to your list.
+					</p>
+				</div>
+				<div className="flex shrink-0 items-center gap-2">
+					<span className="text-[11px] text-muted-foreground sm:hidden">
+						Swipe &rarr;
+					</span>
+					<Badge
+						variant="secondary"
+						className="hidden rounded-full font-normal sm:inline-flex"
+					>
+						{movies.length} titles
+					</Badge>
+				</div>
+			</div>
+
+			<MovieCarousel movies={movies} />
+		</section>
+	);
+}
+
+function UpcomingSection({ movies }: { movies: ExploreMovie[] }) {
+	if (movies.length === 0) {
+		return null;
+	}
+
+	return (
+		<section aria-labelledby="explore-upcoming">
+			<div className="mb-4 flex items-end justify-between gap-3">
+				<div className="min-w-0">
+					<h2
+						id="explore-upcoming"
+						className="text-lg font-semibold tracking-tight text-foreground sm:text-xl"
+					>
+						Coming soon
+					</h2>
+					<p className="mt-1 text-xs leading-5 text-muted-foreground sm:text-sm">
+						Upcoming releases to keep an eye on.
+					</p>
+				</div>
+				<div className="flex shrink-0 items-center gap-2">
+					<span className="text-[11px] text-muted-foreground sm:hidden">
+						Swipe &rarr;
+					</span>
+					<Badge
+						variant="secondary"
+						className="hidden rounded-full font-normal sm:inline-flex"
+					>
+						{movies.length} titles
+					</Badge>
+				</div>
+			</div>
+
+			<MovieCarousel movies={movies} />
+		</section>
+	);
+}
+
+function MovieCarousel({
+	movies,
+	showRank = false,
+}: {
+	movies: ExploreMovie[];
+	showRank?: boolean;
+}) {
+	return (
+		<Carousel opts={{ align: "start" }}>
+			<CarouselContent className="-ml-3 sm:-ml-4">
+				{movies.map((movie, index) => (
+					<CarouselItem
+						key={movie.id}
+						className="basis-32 pl-3 sm:basis-40 sm:pl-4"
+					>
+						<MovieCard movie={movie} rank={showRank ? index + 1 : undefined} />
+					</CarouselItem>
+				))}
+			</CarouselContent>
+			<CarouselPrevious className="hidden sm:inline-flex" />
+			<CarouselNext className="hidden sm:inline-flex" />
+		</Carousel>
+	);
+}
+
+function MovieCard({ movie, rank }: { movie: ExploreMovie; rank?: number }) {
 	const year = movie.release_date?.slice(0, 4);
 
 	return (
@@ -228,7 +299,7 @@ function MovieCard({ movie, rank }: MovieCardProps) {
 					</div>
 				)}
 
-				{rank !== null ? (
+				{rank !== undefined ? (
 					<span className="absolute left-2 top-2 inline-flex size-6 items-center justify-center rounded-full border border-white/25 bg-black/60 text-[11px] font-semibold text-white shadow-sm backdrop-blur-sm">
 						{rank}
 					</span>
