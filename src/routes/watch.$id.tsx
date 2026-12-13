@@ -3,9 +3,27 @@ import { useLiveQuery } from "@tanstack/react-db";
 import { useMutation } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Image } from "@unpic/react";
-import { ArrowLeftIcon, CalendarIcon, ClockIcon, PlusIcon } from "lucide-react";
+import {
+	ArrowLeftIcon,
+	BookmarkIcon,
+	CalendarIcon,
+	ClockIcon,
+	PlusIcon,
+} from "lucide-react";
+import { toast } from "sonner";
 import Footer from "@/components/footer";
 import Header from "@/components/header";
+import {
+	AlertDialog,
+	AlertDialogAction,
+	AlertDialogCancel,
+	AlertDialogContent,
+	AlertDialogDescription,
+	AlertDialogFooter,
+	AlertDialogHeader,
+	AlertDialogTitle,
+	AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -128,7 +146,7 @@ function Watch() {
 									</div>
 
 									<div className="mt-6 flex flex-wrap items-center gap-3">
-										{savedData ? (
+										{savedData && (
 											<Select
 												defaultValue={savedData.watch_status}
 												onValueChange={(
@@ -158,6 +176,51 @@ function Watch() {
 													</SelectGroup>
 												</SelectContent>
 											</Select>
+										)}
+
+										{isSaved ? (
+											<AlertDialog>
+												<AlertDialogTrigger asChild>
+													<Button
+														className="shadow-sm cursor-pointer"
+														type="button"
+														size="icon"
+													>
+														<BookmarkIcon data-icon="inline-start" />
+													</Button>
+												</AlertDialogTrigger>
+												<AlertDialogContent>
+													<AlertDialogHeader>
+														<AlertDialogTitle>
+															Are you absolutely sure?
+														</AlertDialogTitle>
+														<AlertDialogDescription>
+															This action cannot be undone. This will
+															permanently delete your save.
+														</AlertDialogDescription>
+													</AlertDialogHeader>
+													<AlertDialogFooter>
+														<AlertDialogCancel>Cancel</AlertDialogCancel>
+														<AlertDialogAction
+															onClick={async () => {
+																if (savedData) {
+																	try {
+																		await watchlistCollection
+																			.delete(savedData.id)
+																			.when("settled");
+																	} catch {
+																		toast.error(
+																			`unable to remove movie ${savedData.title}`,
+																		);
+																	}
+																}
+															}}
+														>
+															Continue
+														</AlertDialogAction>
+													</AlertDialogFooter>
+												</AlertDialogContent>
+											</AlertDialog>
 										) : (
 											<Button
 												className="shadow-sm cursor-pointer"
