@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "biome:format": "biome format",
     "biome:lint": "biome lint",
-    "biome:check": "biome check"
+    "biome:check": "biome check",
+    "tsc": "tsc"
   },
   "dependencies": {
     "@better-fetch/fetch": "^1.3.3",
