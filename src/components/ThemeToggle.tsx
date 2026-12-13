@@ -1,6 +1,18 @@
+import { MonitorIcon, MoonIcon, SunIcon } from "lucide-react";
 import { useEffect, useState } from "react";
+import { cn } from "@/lib/utils";
 
 type ThemeMode = "light" | "dark" | "auto";
+
+const themeOptions: {
+	value: ThemeMode;
+	label: string;
+	icon: typeof SunIcon;
+}[] = [
+	{ value: "light", label: "Light theme", icon: SunIcon },
+	{ value: "dark", label: "Dark theme", icon: MoonIcon },
+	{ value: "auto", label: "System theme", icon: MonitorIcon },
+];
 
 function getInitialMode(): ThemeMode {
 	if (typeof window === "undefined") {
@@ -54,28 +66,37 @@ export default function ThemeToggle() {
 		};
 	}, [mode]);
 
-	function toggleMode() {
-		const nextMode: ThemeMode =
-			mode === "light" ? "dark" : mode === "dark" ? "auto" : "light";
+	function selectMode(nextMode: ThemeMode) {
 		setMode(nextMode);
 		applyThemeMode(nextMode);
 		window.localStorage.setItem("theme", nextMode);
 	}
 
-	const label =
-		mode === "auto"
-			? "Theme mode: auto (system). Click to switch to light mode."
-			: `Theme mode: ${mode}. Click to switch mode.`;
-
 	return (
-		<button
-			type="button"
-			onClick={toggleMode}
-			aria-label={label}
-			title={label}
-			className="rounded-full border border-[var(--chip-line)] bg-[var(--chip-bg)] px-3 py-1.5 text-sm font-semibold text-[var(--sea-ink)] shadow-[0_8px_22px_rgba(30,90,72,0.08)] transition hover:-translate-y-0.5"
-		>
-			{mode === "auto" ? "Auto" : mode === "dark" ? "Dark" : "Light"}
-		</button>
+		<fieldset className="m-0 flex min-w-0 items-center gap-0.5 rounded-full border border-border bg-card/70 p-0.5 shadow-soft backdrop-blur">
+			<legend className="sr-only">Color theme</legend>
+			{themeOptions.map((option) => {
+				const Icon = option.icon;
+				const isActive = mode === option.value;
+
+				return (
+					<button
+						key={option.value}
+						type="button"
+						aria-label={option.label}
+						aria-pressed={isActive}
+						title={option.label}
+						onClick={() => selectMode(option.value)}
+						className={cn(
+							"inline-flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60",
+							isActive &&
+								"bg-primary text-primary-foreground shadow-sm hover:bg-primary hover:text-primary-foreground",
+						)}
+					>
+						<Icon className="size-4" aria-hidden="true" />
+					</button>
+				);
+			})}
+		</fieldset>
 	);
 }

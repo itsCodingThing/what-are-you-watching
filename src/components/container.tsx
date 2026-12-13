@@ -1,7 +1,7 @@
 import { DbClient } from "@tanstack/db";
 import { DbProvider } from "@tanstack/react-db";
 import type { ReactNode } from "react";
-import { Toaster } from "sonner";
+import { Toaster } from "@/components/ui/sonner";
 
 const dbClient = new DbClient();
 

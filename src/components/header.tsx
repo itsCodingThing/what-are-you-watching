@@ -74,14 +74,21 @@ export default function Header() {
 	}
 
 	return (
-		<header className="sticky top-0 z-50 border-b border-(--line) bg-(--header-bg) backdrop-blur-lg">
+		<header className="sticky top-0 z-50 border-b border-border bg-(--header-bg) backdrop-blur-lg">
+			<div
+				aria-hidden="true"
+				className="h-px w-full bg-[linear-gradient(90deg,transparent,var(--primary),transparent)] opacity-80"
+			/>
 			<div className="mx-auto flex w-full items-center gap-3 px-4 py-3 sm:w-[70dvw] sm:py-4">
 				<Link
 					to="/"
 					aria-label="What are you watching — home"
-					className="inline-flex shrink-0 items-center gap-2 rounded-full border border-(--chip-line) bg-(--chip-bg) px-3 py-1.5 text-sm text-(--sea-ink) no-underline shadow-[0_8px_24px_rgba(30,90,72,0.08)] sm:px-4 sm:py-2"
+					className="inline-flex shrink-0 items-center gap-2.5 rounded-full border border-border bg-card/70 px-3 py-1.5 text-xs font-semibold tracking-[0.18em] text-foreground no-underline shadow-soft backdrop-blur sm:px-4 sm:py-2"
 				>
-					<span className="h-2 w-2 animate-pulse rounded-full bg-[linear-gradient(90deg,#56c6be,#7ed3bf)]" />
+					<span
+						aria-hidden="true"
+						className="h-2 w-2 animate-pulse rounded-full bg-[linear-gradient(90deg,var(--primary),var(--destructive))]"
+					/>
 					WAYW
 				</Link>
 
@@ -119,8 +126,8 @@ export default function Header() {
 								side="right"
 								className="w-[min(18rem,85vw)] gap-0 p-0"
 							>
-								<SheetHeader className="border-b border-(--line) px-5 py-4">
-									<SheetTitle className="text-(--sea-ink)">Menu</SheetTitle>
+								<SheetHeader className="border-b border-border px-5 py-4">
+									<SheetTitle className="text-foreground">Menu</SheetTitle>
 									<SheetDescription className="sr-only">
 										Links to the main pages of What Are You Watching.
 									</SheetDescription>
@@ -134,7 +141,7 @@ export default function Header() {
 									))}
 								</nav>
 
-								<p className="mt-auto border-t border-(--line) px-5 py-4 text-xs text-(--sea-ink-soft)">
+								<p className="mt-auto border-t border-border px-5 py-4 text-xs text-muted-foreground">
 									Keep track of everything you want to watch.
 								</p>
 							</SheetContent>
@@ -147,7 +154,7 @@ export default function Header() {
 }
 
 const navLinkClass =
-	"flex items-center gap-2 text-sm font-medium text-(--sea-ink-soft) transition-colors hover:bg-(--link-bg-hover) hover:text-(--sea-ink) data-[status=active]:bg-(--chip-bg) data-[status=active]:text-(--sea-ink)";
+	"flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground data-[status=active]:bg-secondary data-[status=active]:text-foreground data-[status=active]:shadow-xs";
 
 function NavLink({
 	item,

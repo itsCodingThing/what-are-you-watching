@@ -1,7 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Image } from "@unpic/react";
 import { FilmIcon } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import type { SavedMovie } from "@/db";
 import { formatDate } from "@/lib/utils";
 
@@ -10,6 +9,13 @@ const statusLabels: Record<SavedMovie["watch_status"], string> = {
 	watching: "Watching",
 	completed: "Completed",
 	dropped: "Dropped",
+};
+
+const statusDots: Record<SavedMovie["watch_status"], string> = {
+	planned: "bg-status-planned",
+	watching: "bg-status-watching",
+	completed: "bg-status-completed",
+	dropped: "bg-status-dropped",
 };
 
 const addedDateFormatter = new Intl.DateTimeFormat("en-US", {
@@ -27,7 +33,7 @@ export default function WatchCard({ item }: { item: SavedMovie }) {
 			to="/watch/$id"
 			params={{ id: item.source_id }}
 			aria-label={`${item.title}${year ? ` (${year})` : ""} — ${status}`}
-			className="group flex flex-col overflow-hidden rounded-xl border bg-card text-card-foreground shadow-sm outline-none transition-shadow hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+			className="group flex flex-col overflow-hidden rounded-xl border border-border bg-card text-card-foreground shadow-soft outline-none transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-lift focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
 		>
 			<div className="relative aspect-2/3 overflow-hidden bg-muted">
 				{item.poster ? (
@@ -46,12 +52,13 @@ export default function WatchCard({ item }: { item: SavedMovie }) {
 					</div>
 				)}
 
-				<Badge
-					variant="secondary"
-					className="absolute left-2 top-2 border-white/20 bg-black/65 text-white backdrop-blur-sm"
-				>
+				<span className="absolute left-2 top-2 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/65 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur-sm">
+					<span
+						aria-hidden="true"
+						className={`size-1.5 rounded-full ${statusDots[item.watch_status]}`}
+					/>
 					{status}
-				</Badge>
+				</span>
 			</div>
 
 			<div className="flex min-w-0 flex-1 flex-col gap-1 p-3">

@@ -2,10 +2,10 @@ export default function Footer() {
 	const year = new Date().getFullYear();
 
 	return (
-		<footer className="mt-16 border-t border-(--line) px-4 py-8 text-(--sea-ink-soft)">
+		<footer className="mt-16 border-t border-border px-4 py-8 text-muted-foreground">
 			<div className="mx-auto flex w-full flex-col items-center gap-4 text-center sm:w-[70dvw] sm:flex-row sm:items-start sm:justify-between sm:text-left">
 				<div className="space-y-1">
-					<p className="m-0 text-sm font-medium text-(--sea-ink)">
+					<p className="m-0 text-sm font-medium text-foreground">
 						What are you watching?
 					</p>
 					<p className="m-0 text-xs">&copy; {year} WAYW</p>
@@ -18,7 +18,7 @@ export default function Footer() {
 							href="https://www.themoviedb.org/"
 							target="_blank"
 							rel="noreferrer"
-							className="font-medium text-(--sea-ink) underline decoration-(--line) underline-offset-4 transition hover:decoration-current"
+							className="font-medium text-foreground underline decoration-border underline-offset-4 transition hover:decoration-primary"
 						>
 							TMDB
 						</a>

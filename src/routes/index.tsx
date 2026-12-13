@@ -28,15 +28,13 @@ function Index() {
 			<Header />
 			<main className="mx-auto w-full px-4 pb-10 pt-6 sm:w-[70dvw] sm:pt-10">
 				<section className="mb-8 sm:mb-10">
-					<p className="mb-2 text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">
-						Your library
-					</p>
+					<p className="eyebrow mb-2">Your library</p>
 					<div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
 						<div>
-							<h1 className="display-title text-3xl font-bold text-(--sea-ink) sm:text-4xl">
+							<h1 className="display-title text-3xl font-bold text-foreground sm:text-4xl">
 								What are you watching?
 							</h1>
-							<p className="mt-2 max-w-2xl text-sm leading-6 text-(--sea-ink-soft) sm:text-base">
+							<p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">
 								Keep track of movies and shows you want to watch, are watching,
 								or have finished.
 							</p>
@@ -83,7 +81,7 @@ function Watchlist() {
 	return (
 		<section>
 			<div className="mb-3 flex items-baseline justify-between gap-3">
-				<h2 className="text-lg font-semibold tracking-tight text-foreground">
+				<h2 className="display-title text-xl font-semibold tracking-tight text-foreground">
 					Watchlist
 				</h2>
 				<p
@@ -113,7 +111,7 @@ function Watchlist() {
 						<ToggleGroupItem
 							key={value}
 							value={value}
-							className="h-8 cursor-pointer rounded-full px-3 text-xs sm:text-sm"
+							className="h-8 cursor-pointer rounded-full px-3 text-xs data-[state=on]:border-primary data-[state=on]:bg-primary data-[state=on]:text-primary-foreground sm:text-sm"
 						>
 							{filterLabels[value]}
 						</ToggleGroupItem>
@@ -142,7 +140,10 @@ function WatchlistSkeleton() {
 	return (
 		<div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
 			{skeletonKeys.map((key) => (
-				<div key={key} className="overflow-hidden rounded-xl border bg-card/60">
+				<div
+					key={key}
+					className="overflow-hidden rounded-xl border border-border bg-card/60"
+				>
 					<div className="aspect-[2/3] animate-pulse bg-muted" />
 					<div className="space-y-2 p-3">
 						<div className="h-4 w-3/4 animate-pulse rounded bg-muted" />
@@ -159,8 +160,8 @@ function WatchlistEmptyState({ status }: { status: Filter }) {
 	const isFiltered = status !== "all";
 
 	return (
-		<div className="flex flex-col items-center justify-center rounded-xl border border-dashed bg-card/30 px-6 py-12 text-center">
-			<div className="mb-4 flex size-11 items-center justify-center rounded-full bg-muted text-muted-foreground">
+		<div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card/40 px-6 py-12 text-center">
+			<div className="mb-4 flex size-11 items-center justify-center rounded-full bg-secondary text-kicker">
 				<FilmIcon className="size-5" aria-hidden="true" />
 			</div>
 			<h3 className="text-base font-medium text-foreground">

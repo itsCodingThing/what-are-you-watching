@@ -8,6 +8,7 @@ import {
 	TelescopeIcon,
 } from "lucide-react";
 import Footer from "@/components/footer";
+import Header from "@/components/header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -38,17 +39,16 @@ function Explore() {
 
 	return (
 		<>
+			<Header />
 			<main className="mx-auto w-full px-4 pb-10 pt-10 sm:w-[70dvw]">
 				<section className="mb-10">
-					<p className="mb-2 text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">
-						Discover
-					</p>
+					<p className="eyebrow mb-2">Discover</p>
 					<div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
 						<div>
-							<h1 className="display-title text-3xl font-bold text-(--sea-ink) sm:text-4xl">
+							<h1 className="display-title text-3xl font-bold text-foreground sm:text-4xl">
 								Explore movies
 							</h1>
-							<p className="mt-2 max-w-2xl text-sm leading-6 text-(--sea-ink-soft) sm:text-base">
+							<p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">
 								Browse what is trending, popular, coming soon and critically
 								acclaimed. Tap a poster to see more and add it to your
 								watchlist.
@@ -56,7 +56,7 @@ function Explore() {
 						</div>
 						<Badge
 							variant="outline"
-							className="w-fit shrink-0 rounded-full border-(--chip-line) bg-(--chip-bg) px-3 py-1 font-normal text-(--sea-ink-soft)"
+							className="w-fit shrink-0 rounded-full border-border bg-card/70 px-3 py-1 font-normal text-muted-foreground"
 						>
 							<TelescopeIcon aria-hidden="true" />
 							Powered by TMDB
@@ -113,7 +113,7 @@ function TrendingSection({ movies }: { movies: ExploreMovie[] }) {
 				<div className="min-w-0">
 					<h2
 						id="explore-trending"
-						className="text-lg font-semibold tracking-tight text-foreground sm:text-xl"
+						className="display-title text-xl font-semibold tracking-tight text-foreground sm:text-2xl"
 					>
 						Trending this week
 					</h2>
@@ -150,7 +150,7 @@ function PopularSection({ movies }: { movies: ExploreMovie[] }) {
 				<div className="min-w-0">
 					<h2
 						id="explore-popular"
-						className="text-lg font-semibold tracking-tight text-foreground sm:text-xl"
+						className="display-title text-xl font-semibold tracking-tight text-foreground sm:text-2xl"
 					>
 						Popular now
 					</h2>
@@ -187,7 +187,7 @@ function TopRatedSection({ movies }: { movies: ExploreMovie[] }) {
 				<div className="min-w-0">
 					<h2
 						id="explore-top-rated"
-						className="text-lg font-semibold tracking-tight text-foreground sm:text-xl"
+						className="display-title text-xl font-semibold tracking-tight text-foreground sm:text-2xl"
 					>
 						Top rated
 					</h2>
@@ -224,7 +224,7 @@ function UpcomingSection({ movies }: { movies: ExploreMovie[] }) {
 				<div className="min-w-0">
 					<h2
 						id="explore-upcoming"
-						className="text-lg font-semibold tracking-tight text-foreground sm:text-xl"
+						className="display-title text-xl font-semibold tracking-tight text-foreground sm:text-2xl"
 					>
 						Coming soon
 					</h2>
@@ -285,7 +285,7 @@ function MovieCard({ movie, rank }: { movie: ExploreMovie; rank?: number }) {
 			aria-label={`${movie.title}${year ? ` (${year})` : ""}`}
 			className="group block rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
 		>
-			<div className="relative aspect-2/3 overflow-hidden rounded-xl border border-(--line) bg-muted shadow-sm transition-shadow duration-200 group-hover:shadow-md">
+			<div className="relative aspect-2/3 overflow-hidden rounded-xl border border-border bg-muted shadow-soft transition-shadow duration-200 group-hover:shadow-lift">
 				{movie.poster_path ? (
 					<Image
 						src={movie.poster_path}
@@ -303,7 +303,7 @@ function MovieCard({ movie, rank }: { movie: ExploreMovie; rank?: number }) {
 				)}
 
 				{rank !== undefined ? (
-					<span className="absolute left-2 top-2 inline-flex size-6 items-center justify-center rounded-full border border-white/25 bg-black/60 text-[11px] font-semibold text-white shadow-sm backdrop-blur-sm">
+					<span className="absolute left-2 top-2 inline-flex size-6 items-center justify-center rounded-full border border-white/25 bg-black/65 text-[11px] font-semibold text-primary shadow-sm backdrop-blur-sm">
 						{rank}
 					</span>
 				) : null}
@@ -312,7 +312,7 @@ function MovieCard({ movie, rank }: { movie: ExploreMovie; rank?: number }) {
 					View details
 				</span>
 			</div>
-			<p className="mt-2 line-clamp-2 text-sm font-medium leading-5 text-foreground transition-colors group-hover:text-(--lagoon-deep)">
+			<p className="mt-2 line-clamp-2 text-sm font-medium leading-5 text-foreground transition-colors group-hover:text-primary">
 				{movie.title}
 			</p>
 			<p className="mt-0.5 text-xs text-muted-foreground">
@@ -359,8 +359,8 @@ type ExploreErrorProps = {
 
 function ExploreError({ message, isRetrying, onRetry }: ExploreErrorProps) {
 	return (
-		<div className="flex flex-col items-center justify-center rounded-xl border border-dashed bg-card/30 px-6 py-14 text-center">
-			<div className="mb-4 flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
+		<div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card/40 px-6 py-14 text-center">
+			<div className="mb-4 flex size-12 items-center justify-center rounded-full bg-secondary text-kicker">
 				<CircleAlertIcon className="size-5" aria-hidden="true" />
 			</div>
 			<h2 className="text-base font-medium text-foreground">
@@ -394,8 +394,8 @@ function ExploreError({ message, isRetrying, onRetry }: ExploreErrorProps) {
 
 function ExploreEmpty() {
 	return (
-		<div className="flex flex-col items-center justify-center rounded-xl border border-dashed bg-card/30 px-6 py-14 text-center">
-			<div className="mb-4 flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
+		<div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card/40 px-6 py-14 text-center">
+			<div className="mb-4 flex size-12 items-center justify-center rounded-full bg-secondary text-kicker">
 				<FilmIcon className="size-5" aria-hidden="true" />
 			</div>
 			<h2 className="text-base font-medium text-foreground">

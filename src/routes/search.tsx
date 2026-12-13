@@ -5,6 +5,8 @@ import { Image } from "@unpic/react";
 import { FilmIcon, SearchIcon } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import Footer from "@/components/footer";
+import Header from "@/components/header";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
 import { Field } from "@/components/ui/field";
@@ -30,59 +32,57 @@ function Search() {
 	const [search, setSearch] = useState("");
 
 	return (
-		<main className="mx-auto w-full px-4 pb-10 pt-6 sm:w-[70dvw]">
-			<section className="mb-8">
-				<p className="mb-2 text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">
-					Discover
-				</p>
-				<h1 className="display-title text-3xl font-bold text-(--sea-ink) sm:text-4xl">
-					Search
-				</h1>
-				<p className="mt-2 max-w-2xl text-sm leading-6 text-(--sea-ink-soft) sm:text-base">
-					Find movies and TV shows to add to your watchlist.
-				</p>
-			</section>
+		<>
+			<Header />
+			<main className="mx-auto w-full px-4 pb-10 pt-6 sm:w-[70dvw]">
+				<section className="mb-8">
+					<p className="eyebrow mb-2">Discover</p>
+					<h1 className="display-title text-3xl font-bold text-foreground sm:text-4xl">
+						Search
+					</h1>
+					<p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">
+						Find movies and TV shows to add to your watchlist.
+					</p>
+				</section>
 
-			<section className="mb-8">
-				<form
-					className="w-full"
-					onSubmit={(e) => {
-						e.preventDefault();
+				<section className="mb-8">
+					<form
+						className="w-full"
+						onSubmit={(e) => {
+							e.preventDefault();
 
-						const form = new FormData(e.currentTarget);
-						const query = form.get("search") as string;
-						if (query) {
-							setSearch(query);
-						}
-					}}
-				>
-					<Field>
-						<ButtonGroup className="w-full">
-							<Input
-								id="search-input"
-								name="search"
-								type="search"
-								placeholder="Search for a movie or show..."
-								autoComplete="off"
-								className="h-10"
-							/>
-							<Button
-								type="submit"
-								variant="outline"
-								className="h-10 px-4 cursor-pointer"
-							>
-								<SearchIcon data-icon="inline-start" />
-								Search
-							</Button>
-						</ButtonGroup>
-					</Field>
-				</form>
-				<p className="mt-3 text-xs text-muted-foreground">
-					Try searching by title, like &ldquo;The Grand Escape&rdquo;.
-				</p>
-			</section>
-			{search.length > 0 && <SearchMovie query={search} />}
-		</main>
+							const form = new FormData(e.currentTarget);
+							const query = form.get("search") as string;
+							if (query) {
+								setSearch(query);
+							}
+						}}
+					>
+						<Field>
+							<ButtonGroup className="w-full">
+								<Input
+									id="search-input"
+									name="search"
+									type="search"
+									placeholder="Search for a movie or show..."
+									autoComplete="off"
+									className="h-10"
+								/>
+								<Button type="submit" className="h-10 cursor-pointer px-4">
+									<SearchIcon data-icon="inline-start" />
+									Search
+								</Button>
+							</ButtonGroup>
+						</Field>
+					</form>
+					<p className="mt-3 text-xs text-muted-foreground">
+						Try searching by title, like &ldquo;The Grand Escape&rdquo;.
+					</p>
+				</section>
+				{search.length > 0 && <SearchMovie query={search} />}
+			</main>
+			<Footer />
+		</>
 	);
 }
 
@@ -128,7 +128,7 @@ function SearchMovie({ query }: { query: string }) {
 
 	if (isError) {
 		return (
-			<p className="mt-2 max-w-2xl text-sm leading-6 text-(--sea-ink-soft) sm:text-base">
+			<p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">
 				{error.message}
 			</p>
 		);
@@ -190,7 +190,7 @@ function ResultItem({ result }: ResultItemProps) {
 	});
 
 	return (
-		<Item key={result.id} variant="outline" size="sm" className="bg-card/60">
+		<Item key={result.id} variant="outline" size="sm" className="bg-card/70">
 			<ItemMedia variant="image" className="h-20 w-14 rounded-md bg-muted">
 				{result.poster_path ? (
 					<Image
@@ -222,7 +222,6 @@ function ResultItem({ result }: ResultItemProps) {
 				<Button
 					className="cursor-pointer"
 					type="button"
-					variant="secondary"
 					size="sm"
 					disabled={isSaved}
 					onClick={() => {
@@ -249,7 +248,7 @@ function SearchResultsSkeleton() {
 					key={crypto.randomUUID()}
 					variant="outline"
 					size="sm"
-					className="bg-card/60"
+					className="bg-card/70"
 				>
 					<ItemMedia variant="image" className="h-20 w-14 rounded-md bg-muted">
 						<div className="h-full w-full animate-pulse bg-muted-foreground/10" />
@@ -279,8 +278,8 @@ type SearchNoResultsProps = {
 
 function SearchNoResults({ query }: SearchNoResultsProps) {
 	return (
-		<div className="flex flex-col items-center justify-center rounded-xl border border-dashed bg-card/30 px-6 py-12 text-center">
-			<div className="mb-4 flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
+		<div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card/40 px-6 py-12 text-center">
+			<div className="mb-4 flex size-12 items-center justify-center rounded-full bg-secondary text-kicker">
 				<SearchIcon className="size-5" />
 			</div>
 			<h3 className="text-base font-medium text-foreground">
@@ -299,8 +298,8 @@ function SearchNoResults({ query }: SearchNoResultsProps) {
 
 function SearchEmptyState() {
 	return (
-		<div className="flex flex-col items-center justify-center rounded-xl border border-dashed bg-card/30 px-6 py-12 text-center">
-			<div className="mb-4 flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
+		<div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card/40 px-6 py-12 text-center">
+			<div className="mb-4 flex size-12 items-center justify-center rounded-full bg-secondary text-kicker">
 				<FilmIcon className="size-5" />
 			</div>
 			<h3 className="text-base font-medium text-foreground">
