@@ -5,19 +5,29 @@ import { useState } from "react";
 import Footer from "@/components/footer";
 import Header from "@/components/header";
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import WatchCard from "@/components/watch-card";
 import { WatchStatus, watchlistCollection } from "@/db";
 
 export const Route = createFileRoute("/")({ component: Index, ssr: false });
 
+const filterLabels = {
+	all: "All",
+	watching: "Watching",
+	completed: "Completed",
+	planned: "Planned",
+	dropped: "Dropped",
+} as const;
+type Filter = keyof typeof filterLabels;
+
+const skeletonKeys = ["one", "two", "three", "four"];
+
 function Index() {
 	return (
 		<>
 			<Header />
-			<main className="mx-auto w-full px-4 pb-10 pt-10 sm:w-[70dvw]">
-				<section className="mb-10">
+			<main className="mx-auto w-full px-4 pb-10 pt-6 sm:w-[70dvw] sm:pt-10">
+				<section className="mb-8 sm:mb-10">
 					<p className="mb-2 text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">
 						Your library
 					</p>
@@ -39,6 +49,7 @@ function Index() {
 						</Button>
 					</div>
 				</section>
+
 				<Watchlist />
 			</main>
 			<Footer />
@@ -47,8 +58,8 @@ function Index() {
 }
 
 function Watchlist() {
-	const watchStatus = ["all", ...WatchStatus];
-	const [displayStatus, setDisplayStatus] = useState("all");
+	const filters = ["all", ...WatchStatus] as const;
+	const [displayStatus, setDisplayStatus] = useState<Filter>("all");
 	const { data, isLoading } = useLiveQuery({
 		query: (q) => {
 			const from = q
@@ -67,68 +78,71 @@ function Watchlist() {
 		},
 	});
 
+	const countLabel = data.length === 1 ? "1 title" : `${data.length} titles`;
+
 	return (
 		<section>
-			<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-				<div>
-					<h2 className="text-sm font-medium text-foreground">Watchlist</h2>
-					<p className="mt-1 text-xs text-muted-foreground">
-						{isLoading
-							? "Loading your saved titles..."
-							: `${data.length} saved titles`}
-					</p>
-				</div>
-
-				<ToggleGroup
-					className="flex-wrap"
-					variant="outline"
-					defaultValue="all"
-					type="single"
-					onValueChange={(value) => {
-						setDisplayStatus(value);
-					}}
-					spacing={2}
-					size="lg"
+			<div className="mb-3 flex items-baseline justify-between gap-3">
+				<h2 className="text-lg font-semibold tracking-tight text-foreground">
+					Watchlist
+				</h2>
+				<p
+					className="shrink-0 text-xs text-muted-foreground"
+					aria-live="polite"
 				>
-					{watchStatus.map((value) => {
-						return (
-							<ToggleGroupItem
-								className="cursor-pointer text-xl rounded-3xl sm:text-sm sm:rounded-sm"
-								key={value}
-								value={value}
-							>
-								{value}
-							</ToggleGroupItem>
-						);
-					})}
+					{isLoading ? "Loading..." : countLabel}
+				</p>
+			</div>
+
+			<div className="no-scrollbar -mx-4 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
+				<ToggleGroup
+					aria-label="Filter watchlist by status"
+					className="w-max"
+					type="single"
+					variant="outline"
+					size="sm"
+					spacing={2}
+					value={displayStatus}
+					onValueChange={(value) => {
+						if (value) {
+							setDisplayStatus(value as Filter);
+						}
+					}}
+				>
+					{filters.map((value) => (
+						<ToggleGroupItem
+							key={value}
+							value={value}
+							className="h-8 cursor-pointer rounded-full px-3 text-xs sm:text-sm"
+						>
+							{filterLabels[value]}
+						</ToggleGroupItem>
+					))}
 				</ToggleGroup>
 			</div>
 
-			<Separator className="my-5" />
-
-			{isLoading ? (
-				<WatchlistSkeleton />
-			) : data.length > 0 ? (
-				<div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-					{data.map((item) => (
-						<WatchCard key={item.id} item={item} />
-					))}
-				</div>
-			) : (
-				<WatchlistEmptyState />
-			)}
+			<div className="mt-5">
+				{isLoading ? (
+					<WatchlistSkeleton />
+				) : data.length > 0 ? (
+					<div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+						{data.map((item) => (
+							<WatchCard key={item.id} item={item} />
+						))}
+					</div>
+				) : (
+					<WatchlistEmptyState status={displayStatus} />
+				)}
+			</div>
 		</section>
 	);
 }
 
 function WatchlistSkeleton() {
 	return (
-		<div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-			{Array.from({ length: 4 }).map((_) => (
-				<div
-					key={crypto.randomUUID()}
-					className="overflow-hidden rounded-xl border bg-card/60"
-				>
+		<div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+			{skeletonKeys.map((key) => (
+				<div key={key} className="overflow-hidden rounded-xl border bg-card/60">
 					<div className="aspect-[2/3] animate-pulse bg-muted" />
 					<div className="space-y-2 p-3">
 						<div className="h-4 w-3/4 animate-pulse rounded bg-muted" />
@@ -141,18 +155,23 @@ function WatchlistSkeleton() {
 	);
 }
 
-function WatchlistEmptyState() {
+function WatchlistEmptyState({ status }: { status: Filter }) {
+	const isFiltered = status !== "all";
+
 	return (
-		<div className="flex flex-col items-center justify-center rounded-xl border border-dashed bg-card/30 px-6 py-14 text-center">
-			<div className="mb-4 flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
-				<FilmIcon className="size-5" />
+		<div className="flex flex-col items-center justify-center rounded-xl border border-dashed bg-card/30 px-6 py-12 text-center">
+			<div className="mb-4 flex size-11 items-center justify-center rounded-full bg-muted text-muted-foreground">
+				<FilmIcon className="size-5" aria-hidden="true" />
 			</div>
 			<h3 className="text-base font-medium text-foreground">
-				Your watchlist is empty
+				{isFiltered
+					? `No ${filterLabels[status].toLowerCase()} titles yet`
+					: "Your watchlist is empty"}
 			</h3>
 			<p className="mt-2 max-w-sm text-sm leading-6 text-muted-foreground">
-				Titles you save will appear here. Start by searching for a movie or
-				show.
+				{isFiltered
+					? "Try a different status or add something new to your watchlist."
+					: "Titles you save will appear here. Start by searching for a movie or show."}
 			</p>
 			<Button asChild variant="outline" className="mt-5">
 				<Link to="/search">Browse titles</Link>
