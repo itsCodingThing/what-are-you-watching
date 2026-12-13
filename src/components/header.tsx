@@ -19,7 +19,7 @@ import {
 	SheetTitle,
 	SheetTrigger,
 } from "@/components/ui/sheet";
-import ThemeToggle from "./ThemeToggle";
+import ThemeToggle from "./theme-toggle";
 
 const NavRoutes = ["/", "/search", "/user", "/explore"] as const;
 type NavRoute = (typeof NavRoutes)[number];
