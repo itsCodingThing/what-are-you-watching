@@ -1,5 +1,6 @@
 import { MonitorIcon, MoonIcon, SunIcon } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useStorage } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 
 type ThemeMode = "light" | "dark" | "auto";
@@ -14,70 +15,40 @@ const themeOptions: {
 	{ value: "auto", label: "System theme", icon: MonitorIcon },
 ];
 
-function getInitialMode(): ThemeMode {
-	if (typeof window === "undefined") {
-		return "auto";
-	}
-
-	const stored = window.localStorage.getItem("theme");
-	if (stored === "light" || stored === "dark" || stored === "auto") {
-		return stored;
-	}
-
-	return "auto";
-}
-
-function applyThemeMode(mode: ThemeMode) {
-	const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-	const resolved = mode === "auto" ? (prefersDark ? "dark" : "light") : mode;
-
-	document.documentElement.classList.remove("light", "dark");
-	document.documentElement.classList.add(resolved);
-
-	if (mode === "auto") {
-		document.documentElement.removeAttribute("data-theme");
-	} else {
-		document.documentElement.setAttribute("data-theme", mode);
-	}
-
-	document.documentElement.style.colorScheme = resolved;
-}
-
 export default function ThemeToggle() {
-	const [mode, setMode] = useState<ThemeMode>("auto");
+	const { storage, setStorage } = useStorage();
 
 	useEffect(() => {
-		const initialMode = getInitialMode();
-		setMode(initialMode);
-		applyThemeMode(initialMode);
-	}, []);
+		const theme = storage.theme;
 
-	useEffect(() => {
-		if (mode !== "auto") {
-			return;
+		if (theme === "light") {
+			document.body.classList.replace("dark", theme);
 		}
 
-		const media = window.matchMedia("(prefers-color-scheme: dark)");
-		const onChange = () => applyThemeMode("auto");
+		if (theme === "dark") {
+			document.body.classList.replace("light", theme);
+		}
 
-		media.addEventListener("change", onChange);
-		return () => {
-			media.removeEventListener("change", onChange);
-		};
-	}, [mode]);
+		if (theme === "auto") {
+			document.body.classList.remove("light", "dark");
 
-	function selectMode(nextMode: ThemeMode) {
-		setMode(nextMode);
-		applyThemeMode(nextMode);
-		window.localStorage.setItem("theme", nextMode);
-	}
+			const system = window.matchMedia("(prefers-color-scheme: dark)");
+			const dark = system.matches;
+
+			if (dark) {
+				document.body.classList.add("dark");
+			} else {
+				document.body.classList.add("light");
+			}
+		}
+	}, [storage]);
 
 	return (
-		<fieldset className="m-0 flex min-w-0 items-center gap-0.5 rounded-full border border-border bg-card/70 p-0.5 shadow-soft backdrop-blur">
+		<div className="m-0 flex min-w-0 items-center gap-0.5 rounded-full border border-border bg-card/70 p-0.5 shadow-soft backdrop-blur">
 			<legend className="sr-only">Color theme</legend>
 			{themeOptions.map((option) => {
 				const Icon = option.icon;
-				const isActive = mode === option.value;
+				const isActive = storage.theme === option.value;
 
 				return (
 					<button
@@ -86,7 +57,11 @@ export default function ThemeToggle() {
 						aria-label={option.label}
 						aria-pressed={isActive}
 						title={option.label}
-						onClick={() => selectMode(option.value)}
+						onClick={() => {
+							setStorage({
+								theme: option.value,
+							});
+						}}
 						className={cn(
 							"inline-flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60",
 							isActive &&
@@ -97,6 +72,6 @@ export default function ThemeToggle() {
 					</button>
 				);
 			})}
-		</fieldset>
+		</div>
 	);
 }

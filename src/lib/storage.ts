@@ -3,11 +3,13 @@ import { atomWithStorage } from "jotai/utils";
 import { z } from "zod";
 
 export const StorageSchema = z.object({
-	tmdbApiKey: z.string(),
+	tmdbApiKey: z.string().default(""),
+	theme: z.enum(["dark", "light", "auto"]).default("auto"),
 });
 
-const defaultStorage = {
+const defaultStorage: z.output<typeof StorageSchema> = {
 	tmdbApiKey: "",
+	theme: "auto",
 };
 
 export const StorageKey = "WAYW_USER";
