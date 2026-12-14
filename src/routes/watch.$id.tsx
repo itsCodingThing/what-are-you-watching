@@ -11,8 +11,6 @@ import {
 	PlusIcon,
 } from "lucide-react";
 import { toast } from "sonner";
-import Footer from "@/components/footer";
-import Header from "@/components/header";
 import {
 	AlertDialog,
 	AlertDialogAction,
