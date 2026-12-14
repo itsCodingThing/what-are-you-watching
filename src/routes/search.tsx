@@ -5,8 +5,6 @@ import { Image } from "@unpic/react";
 import { FilmIcon, SearchIcon } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import Footer from "@/components/footer";
-import Header from "@/components/header";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
 import { Field } from "@/components/ui/field";
@@ -32,57 +30,53 @@ function Search() {
 	const [search, setSearch] = useState("");
 
 	return (
-		<>
-			<Header />
-			<main className="mx-auto w-full px-4 pb-10 pt-6 sm:w-[70dvw]">
-				<section className="mb-8">
-					<p className="eyebrow mb-2">Discover</p>
-					<h1 className="display-title text-3xl font-bold text-foreground sm:text-4xl">
-						Search
-					</h1>
-					<p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">
-						Find movies and TV shows to add to your watchlist.
-					</p>
-				</section>
+		<main className="mx-auto w-full px-4 pb-10 pt-6 sm:w-[70dvw]">
+			<section className="mb-8">
+				<p className="eyebrow mb-2">Discover</p>
+				<h1 className="display-title text-3xl font-bold text-foreground sm:text-4xl">
+					Search
+				</h1>
+				<p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">
+					Find movies and TV shows to add to your watchlist.
+				</p>
+			</section>
 
-				<section className="mb-8">
-					<form
-						className="w-full"
-						onSubmit={(e) => {
-							e.preventDefault();
+			<section className="mb-8">
+				<form
+					className="w-full"
+					onSubmit={(e) => {
+						e.preventDefault();
 
-							const form = new FormData(e.currentTarget);
-							const query = form.get("search") as string;
-							if (query) {
-								setSearch(query);
-							}
-						}}
-					>
-						<Field>
-							<ButtonGroup className="w-full">
-								<Input
-									id="search-input"
-									name="search"
-									type="search"
-									placeholder="Search for a movie or show..."
-									autoComplete="off"
-									className="h-10"
-								/>
-								<Button type="submit" className="h-10 cursor-pointer px-4">
-									<SearchIcon data-icon="inline-start" />
-									Search
-								</Button>
-							</ButtonGroup>
-						</Field>
-					</form>
-					<p className="mt-3 text-xs text-muted-foreground">
-						Try searching by title, like &ldquo;The Grand Escape&rdquo;.
-					</p>
-				</section>
-				{search.length > 0 && <SearchMovie query={search} />}
-			</main>
-			<Footer />
-		</>
+						const form = new FormData(e.currentTarget);
+						const query = form.get("search") as string;
+						if (query) {
+							setSearch(query);
+						}
+					}}
+				>
+					<Field>
+						<ButtonGroup className="w-full">
+							<Input
+								id="search-input"
+								name="search"
+								type="search"
+								placeholder="Search for a movie or show..."
+								autoComplete="off"
+								className="h-10"
+							/>
+							<Button type="submit" className="h-10 cursor-pointer px-4">
+								<SearchIcon data-icon="inline-start" />
+								Search
+							</Button>
+						</ButtonGroup>
+					</Field>
+				</form>
+				<p className="mt-3 text-xs text-muted-foreground">
+					Try searching by title, like &ldquo;The Grand Escape&rdquo;.
+				</p>
+			</section>
+			{search.length > 0 && <SearchMovie query={search} />}
+		</main>
 	);
 }
 

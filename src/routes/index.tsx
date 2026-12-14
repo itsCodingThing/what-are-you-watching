@@ -2,8 +2,6 @@ import { eq, useLiveQuery } from "@tanstack/react-db";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { FilmIcon, PlusIcon } from "lucide-react";
 import { useState } from "react";
-import Footer from "@/components/footer";
-import Header from "@/components/header";
 import { Button } from "@/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import WatchCard from "@/components/watch-card";
@@ -24,34 +22,30 @@ const skeletonKeys = ["one", "two", "three", "four"];
 
 function Index() {
 	return (
-		<>
-			<Header />
-			<main className="mx-auto w-full px-4 pb-10 pt-6 sm:w-[70dvw] sm:pt-10">
-				<section className="mb-8 sm:mb-10">
-					<p className="eyebrow mb-2">Your library</p>
-					<div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-						<div>
-							<h1 className="display-title text-3xl font-bold text-foreground sm:text-4xl">
-								What are you watching?
-							</h1>
-							<p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">
-								Keep track of movies and shows you want to watch, are watching,
-								or have finished.
-							</p>
-						</div>
-						<Button asChild className="w-full sm:w-auto">
-							<Link to="/search">
-								<PlusIcon data-icon="inline-start" />
-								Add title
-							</Link>
-						</Button>
+		<main className="mx-auto w-full px-4 pb-10 pt-6 sm:w-[70dvw] sm:pt-10">
+			<section className="mb-8 sm:mb-10">
+				<p className="eyebrow mb-2">Your library</p>
+				<div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+					<div>
+						<h1 className="display-title text-3xl font-bold text-foreground sm:text-4xl">
+							What are you watching?
+						</h1>
+						<p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">
+							Keep track of movies and shows you want to watch, are watching, or
+							have finished.
+						</p>
 					</div>
-				</section>
+					<Button asChild className="w-full sm:w-auto">
+						<Link to="/search">
+							<PlusIcon data-icon="inline-start" />
+							Add title
+						</Link>
+					</Button>
+				</div>
+			</section>
 
-				<Watchlist />
-			</main>
-			<Footer />
-		</>
+			<Watchlist />
+		</main>
 	);
 }
 

@@ -10,8 +10,6 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
-import Footer from "@/components/footer";
-import Header from "@/components/header";
 import { Button } from "@/components/ui/button";
 import {
 	Card,
@@ -101,128 +99,124 @@ function User() {
 	}
 
 	return (
-		<>
-			<Header />
-			<main className="mx-auto w-full px-4 pb-10 pt-6 sm:w-[70dvw]">
-				<nav className="mb-6">
-					<Button asChild variant="ghost" size="sm" className="-ml-2">
-						<Link to="/">Back</Link>
-					</Button>
-				</nav>
+		<main className="mx-auto w-full px-4 pb-10 pt-6 sm:w-[70dvw]">
+			<nav className="mb-6">
+				<Button asChild variant="ghost" size="sm" className="-ml-2">
+					<Link to="/">Back</Link>
+				</Button>
+			</nav>
 
-				<section className="mb-8">
-					<p className="eyebrow mb-2">Account</p>
-					<h1 className="display-title text-3xl font-bold text-foreground sm:text-4xl">
-						Settings
-					</h1>
-					<p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">
-						Manage your API key and keep a backup of your watchlist data.
-					</p>
-				</section>
+			<section className="mb-8">
+				<p className="eyebrow mb-2">Account</p>
+				<h1 className="display-title text-3xl font-bold text-foreground sm:text-4xl">
+					Settings
+				</h1>
+				<p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">
+					Manage your API key and keep a backup of your watchlist data.
+				</p>
+			</section>
 
-				<div className="flex flex-col gap-6">
-					<Card className="shadow-soft">
-						<CardHeader>
-							<CardTitle className="flex items-center gap-2">
-								<KeyRoundIcon className="size-4 text-kicker" />
-								API keys
-							</CardTitle>
-							<CardDescription>
-								Connect to TMDb so you can search for movies and shows.
-							</CardDescription>
-						</CardHeader>
-						<CardContent>
-							<form
-								onSubmit={(event) => {
-									event.preventDefault();
+			<div className="flex flex-col gap-6">
+				<Card className="shadow-soft">
+					<CardHeader>
+						<CardTitle className="flex items-center gap-2">
+							<KeyRoundIcon className="size-4 text-kicker" />
+							API keys
+						</CardTitle>
+						<CardDescription>
+							Connect to TMDb so you can search for movies and shows.
+						</CardDescription>
+					</CardHeader>
+					<CardContent>
+						<form
+							onSubmit={(event) => {
+								event.preventDefault();
 
-									const form = new FormData(event.currentTarget);
-									const key = form.get("tmdbApiKey") as string;
-									toast.success("Token saved.");
-									setStorage({ tmdbApiKey: key });
-								}}
-							>
-								<FieldGroup>
-									<Field>
-										<FieldLabel htmlFor="tmdb-api-key">TMDb API key</FieldLabel>
-										<Input
-											id="tmdb-api-key"
-											name="tmdbApiKey"
-											type="password"
-											placeholder="Your TMDb API key"
-											autoComplete="off"
-											defaultValue={storage.tmdbApiKey}
-										/>
-										<FieldDescription>
-											Find your key in your{" "}
-											<a
-												href="https://www.themoviedb.org/settings/api"
-												target="_blank"
-												rel="noreferrer"
-											>
-												TMDb account settings
-											</a>
-											. Leave this blank and save to remove the key.
-										</FieldDescription>
-									</Field>
-								</FieldGroup>
-								<div className="mt-4 flex flex-wrap items-center gap-3">
-									<Button type="submit" size="sm">
-										<SaveIcon data-icon="inline-start" />
-										Save key
-									</Button>
-								</div>
-							</form>
-						</CardContent>
-					</Card>
-
-					<Card className="shadow-soft">
-						<CardHeader>
-							<CardTitle className="flex items-center gap-2">
-								<DatabaseIcon className="size-4 text-kicker" />
-								Data
-							</CardTitle>
-							<CardDescription>
-								Export a backup of your watchlist or restore one from a file.
-							</CardDescription>
-						</CardHeader>
-						<CardContent className="space-y-4">
-							<p className="text-sm text-muted-foreground">
-								{items.length === 0
-									? "Your watchlist is empty."
-									: `${items.length} saved ${items.length === 1 ? "title" : "titles"}.`}
-							</p>
-
-							<div className="flex flex-wrap items-center gap-2">
-								<Button
-									type="button"
-									variant="outline"
-									size="sm"
-									onClick={handleExport}
-								>
-									<DownloadIcon data-icon="inline-start" />
-									Export data
-								</Button>
-								<Button
-									type="button"
-									variant="outline"
-									size="sm"
-									onClick={() => handleImport()}
-								>
-									<UploadIcon data-icon="inline-start" />
-									Import data
+								const form = new FormData(event.currentTarget);
+								const key = form.get("tmdbApiKey") as string;
+								toast.success("Token saved.");
+								setStorage({ tmdbApiKey: key });
+							}}
+						>
+							<FieldGroup>
+								<Field>
+									<FieldLabel htmlFor="tmdb-api-key">TMDb API key</FieldLabel>
+									<Input
+										id="tmdb-api-key"
+										name="tmdbApiKey"
+										type="password"
+										placeholder="Your TMDb API key"
+										autoComplete="off"
+										defaultValue={storage.tmdbApiKey}
+									/>
+									<FieldDescription>
+										Find your key in your{" "}
+										<a
+											href="https://www.themoviedb.org/settings/api"
+											target="_blank"
+											rel="noreferrer"
+										>
+											TMDb account settings
+										</a>
+										. Leave this blank and save to remove the key.
+									</FieldDescription>
+								</Field>
+							</FieldGroup>
+							<div className="mt-4 flex flex-wrap items-center gap-3">
+								<Button type="submit" size="sm">
+									<SaveIcon data-icon="inline-start" />
+									Save key
 								</Button>
 							</div>
+						</form>
+					</CardContent>
+				</Card>
 
-							<p className="text-xs leading-5 text-muted-foreground">
-								Backups are saved as JSON files. Importing a backup replaces the
-								watchlist currently stored in this browser.
-							</p>
-						</CardContent>
-					</Card>
-				</div>
-			</main>
-			<Footer />
-		</>
+				<Card className="shadow-soft">
+					<CardHeader>
+						<CardTitle className="flex items-center gap-2">
+							<DatabaseIcon className="size-4 text-kicker" />
+							Data
+						</CardTitle>
+						<CardDescription>
+							Export a backup of your watchlist or restore one from a file.
+						</CardDescription>
+					</CardHeader>
+					<CardContent className="space-y-4">
+						<p className="text-sm text-muted-foreground">
+							{items.length === 0
+								? "Your watchlist is empty."
+								: `${items.length} saved ${items.length === 1 ? "title" : "titles"}.`}
+						</p>
+
+						<div className="flex flex-wrap items-center gap-2">
+							<Button
+								type="button"
+								variant="outline"
+								size="sm"
+								onClick={handleExport}
+							>
+								<DownloadIcon data-icon="inline-start" />
+								Export data
+							</Button>
+							<Button
+								type="button"
+								variant="outline"
+								size="sm"
+								onClick={() => handleImport()}
+							>
+								<UploadIcon data-icon="inline-start" />
+								Import data
+							</Button>
+						</div>
+
+						<p className="text-xs leading-5 text-muted-foreground">
+							Backups are saved as JSON files. Importing a backup replaces the
+							watchlist currently stored in this browser.
+						</p>
+					</CardContent>
+				</Card>
+			</div>
+		</main>
 	);
 }

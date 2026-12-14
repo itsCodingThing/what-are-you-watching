@@ -7,8 +7,6 @@ import {
 	RefreshCwIcon,
 	TelescopeIcon,
 } from "lucide-react";
-import Footer from "@/components/footer";
-import Header from "@/components/header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -38,45 +36,40 @@ function Explore() {
 	});
 
 	return (
-		<>
-			<Header />
-			<main className="mx-auto w-full px-4 pb-10 pt-10 sm:w-[70dvw]">
-				<section className="mb-10">
-					<p className="eyebrow mb-2">Discover</p>
-					<div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-						<div>
-							<h1 className="display-title text-3xl font-bold text-foreground sm:text-4xl">
-								Explore movies
-							</h1>
-							<p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">
-								Browse what is trending, popular, coming soon and critically
-								acclaimed. Tap a poster to see more and add it to your
-								watchlist.
-							</p>
-						</div>
-						<Badge
-							variant="outline"
-							className="w-fit shrink-0 rounded-full border-border bg-card/70 px-3 py-1 font-normal text-muted-foreground"
-						>
-							<TelescopeIcon aria-hidden="true" />
-							Powered by TMDB
-						</Badge>
+		<main className="mx-auto w-full px-4 pb-10 pt-10 sm:w-[70dvw]">
+			<section className="mb-10">
+				<p className="eyebrow mb-2">Discover</p>
+				<div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+					<div>
+						<h1 className="display-title text-3xl font-bold text-foreground sm:text-4xl">
+							Explore movies
+						</h1>
+						<p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">
+							Browse what is trending, popular, coming soon and critically
+							acclaimed. Tap a poster to see more and add it to your watchlist.
+						</p>
 					</div>
-				</section>
-				{isPending && <ExploreSkeleton />}
-				{isError && (
-					<ExploreError
-						message={error.message}
-						isRetrying={isFetching}
-						onRetry={() => {
-							refetch();
-						}}
-					/>
-				)}
-				{data && <ExploreContent data={data} />}
-			</main>
-			<Footer />
-		</>
+					<Badge
+						variant="outline"
+						className="w-fit shrink-0 rounded-full border-border bg-card/70 px-3 py-1 font-normal text-muted-foreground"
+					>
+						<TelescopeIcon aria-hidden="true" />
+						Powered by TMDB
+					</Badge>
+				</div>
+			</section>
+			{isPending && <ExploreSkeleton />}
+			{isError && (
+				<ExploreError
+					message={error.message}
+					isRetrying={isFetching}
+					onRetry={() => {
+						refetch();
+					}}
+				/>
+			)}
+			{data && <ExploreContent data={data} />}
+		</main>
 	);
 }
 
