@@ -19,7 +19,7 @@ import {
 	ItemTitle,
 } from "@/components/ui/item";
 import { watchlistCollection } from "@/db";
-import { type SearchMovieResult, searchMovie } from "@/lib/tmdb";
+import { searchMovie } from "@/lib/tmdb";
 
 export const Route = createFileRoute("/search")({
 	component: Search,
@@ -75,7 +75,7 @@ function Search() {
 					Try searching by title, like &ldquo;The Grand Escape&rdquo;.
 				</p>
 			</section>
-			{search.length > 0 && <SearchMovie query={search} />}
+			<SearchMovie query={search} />
 		</main>
 	);
 }
@@ -116,6 +116,10 @@ function SearchMovie({ query }: { query: string }) {
 		},
 	});
 
+	if (query.length === 0) {
+		return <SearchEmptyState />;
+	}
+
 	if (isPending) {
 		return <SearchResultsSkeleton />;
 	}
@@ -145,7 +149,17 @@ function SearchMovie({ query }: { query: string }) {
 				</section>
 				<ItemGroup className="gap-2">
 					{data.results.map((result) => {
-						return <ResultItem key={result.id} result={result} />;
+						return (
+							<ResultItem
+								key={result.id}
+								poster_path={result.poster_path}
+								saved={result.saved}
+								id={result.id.toString()}
+								title={result.title}
+								release_date={result.release_date}
+								overview={result.overview}
+							/>
+						);
 					})}
 				</ItemGroup>
 			</>
@@ -156,19 +170,24 @@ function SearchMovie({ query }: { query: string }) {
 }
 
 type ResultItemProps = {
-	result: SearchMovieResult & { saved: boolean };
+	id: string;
+	title: string;
+	release_date: string;
+	overview: string;
+	poster_path: string;
+	saved: boolean;
 };
 
-function ResultItem({ result }: ResultItemProps) {
+function ResultItem(result: ResultItemProps) {
 	const [isSaved, setIsSaved] = useState(result.saved);
 	const { mutate } = useMutation({
-		mutationFn: async (payload: SearchMovieResult) => {
+		mutationFn: async () => {
 			const tx = watchlistCollection.insert({
-				source_id: payload.id.toString(),
-				title: payload.title,
-				release_date: payload.release_date,
-				overview: payload.overview,
-				poster: payload.poster_path,
+				source_id: result.id.toString(),
+				title: result.title,
+				release_date: result.release_date,
+				overview: result.overview,
+				poster: result.poster_path,
 				watch_status: "planned",
 			});
 
@@ -219,10 +238,10 @@ function ResultItem({ result }: ResultItemProps) {
 					size="sm"
 					disabled={isSaved}
 					onClick={() => {
-						mutate(result);
+						mutate();
 					}}
 				>
-					Add
+					{isSaved ? "Added" : "Add"}
 				</Button>
 				<Button asChild type="button" variant="secondary" size="sm">
 					<Link to="/watch/$id" params={{ id: result.id.toString() }}>
