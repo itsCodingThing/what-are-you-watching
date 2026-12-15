@@ -1,222 +1,112 @@
-Welcome to your new TanStack Start app!
+# What Are You Watching
 
-# Getting Started
+A local-first watchlist app for tracking movies you want to watch, are watching, or have finished. Browse titles from TMDB, save them to your personal watchlist, and keep your data in your browser.
 
-To run this application:
+## Features
+
+- **Watchlist** — view saved titles and filter by status: planned, watching, completed, or dropped.
+- **Search** — find movies via TMDB and add them to your watchlist.
+- **Explore** — browse trending, popular, top-rated, and upcoming movies.
+- **Title details** — view movie details, add/remove from your watchlist, and update watch status.
+- **Settings** — save your TMDB API key and export/import your watchlist as a JSON backup.
+- **Local-first storage** — watchlist data is stored locally in the browser (IndexedDB). No account or server database required.
+
+## Tech stack
+
+- [TanStack Start](https://tanstack.com/start) + [TanStack Router](https://tanstack.com/router) (file-based routing)
+- [React 19](https://react.dev/)
+- [TanStack Query](https://tanstack.com/query) + [TanStack DB](https://tanstack.com/db) (IndexedDB collection)
+- [Vite 8](https://vite.dev/) + [Nitro](https://nitro.build/)
+- [Tailwind CSS v4](https://tailwindcss.com/) + [shadcn/ui](https://ui.shadcn.com/)
+- [Biome](https://biomejs.dev/) for linting/formatting
+- [Bun](https://bun.sh/) for package management and scripts
+
+## Getting started
+
+### Prerequisites
+
+- [Bun](https://bun.sh/)
+- A [TMDB API key](https://www.themoviedb.org/settings/api) (required for search and explore)
+
+### Install and run
 
 ```bash
 bun install
-bun --bun run dev
+bun run dev
 ```
 
-# Building For Production
+The dev server runs on [http://localhost:3000](http://localhost:3000).
 
-To build this application for production:
+### TMDB API key
+
+Search and Explore use the TMDB API. Add your key in the app at `/user` (Settings):
+
+1. Open the app and go to **Settings**.
+2. Paste your TMDB API key (Bearer/read access token as provided by TMDB).
+3. Click **Save key**.
+
+The key is stored locally in your browser (`localStorage`) and is only used to authenticate TMDB requests from the client.
+
+## Scripts
 
 ```bash
-bun --bun run build
+bun run dev           # Start dev server (port 3000)
+bun run build         # Production build
+bun run preview       # Preview the production build
+bun run biome:check   # Biome lint + format + import-order check (read-only)
+bun run biome:lint    # Biome lint (read-only)
+bun run biome:format  # Biome format check (read-only)
+bunx tsc --noEmit     # TypeScript typecheck
 ```
 
-## Styling
-
-This project uses [Tailwind CSS](https://tailwindcss.com/) for styling.
-
-### Removing Tailwind CSS
-
-If you prefer not to use Tailwind CSS:
-
-1. Remove the demo pages in `src/routes/demo/`
-2. Replace the Tailwind import in `src/styles.css` with your own styles
-3. Remove `tailwindcss()` from the plugins array in `vite.config.ts`
-4. Remove `@tailwindcss/vite` and `tailwindcss` from `package.json`
-
-## Linting & Formatting
-
-This project uses [Biome](https://biomejs.dev/) for linting and formatting. The following scripts are available:
-
+To apply Biome fixes:
 
 ```bash
-bun --bun run lint
-bun --bun run format
-bun --bun run check
+bunx biome check --write
 ```
 
+## Routes
 
-## Deploy to Vercel
+Routes are file-based and live in `src/routes/`:
 
-1. Push this repo to GitHub, GitLab, or Bitbucket
-2. In Vercel, choose **Add New > Project** and import the repo
-3. Keep the detected TanStack Start framework settings
-4. Add production values from `.env.example` under **Settings > Environment Variables**
-5. Deploy
+- `/` — watchlist home (status filters)
+- `/search` — search TMDB and save titles
+- `/explore` — discover trending/popular/top-rated/upcoming movies
+- `/watch/$id` — movie details and watchlist actions
+- `/user` — settings (TMDB key) and data backup
 
-Vercel runs the build script and deploys Nitro's output as Vercel Functions and
-static assets. The included `vercel.json` makes framework detection explicit.
+`src/routeTree.gen.ts` is generated during `vite dev`/`vite build` and should not be edited manually.
 
-Variables prefixed with `VITE_` are included in the browser bundle. Keep secrets
-unprefixed so they remain server-only.
+## Data and backups
 
+Watchlist entries are stored in an IndexedDB database (`what-are-you-watching-app`) using a TanStack DB collection. Because data is browser-local:
 
-## Shadcn
+- Clearing browser storage for this site will remove your watchlist.
+- Use **Settings > Data** to export a JSON backup or import a previous backup.
+- Importing a backup replaces the watchlist currently stored in the browser.
 
-Add components using the latest version of [Shadcn](https://ui.shadcn.com/).
+## Styling and UI components
+
+Tailwind CSS v4 is configured in `src/styles.css` (no `tailwind.config`). shadcn/ui components live in `src/components/ui`.
+
+Add a shadcn component with:
 
 ```bash
-pnpm dlx shadcn@latest add button
+bunx shadcn@latest add <component>
 ```
 
+## Deployment
 
+This project is configured for Vercel (`vercel.json` sets the framework to `tanstack-start`).
 
-## Routing
+1. Push the repository to GitHub/GitLab/Bitbucket.
+2. Import the project in Vercel.
+3. Keep the detected TanStack Start settings.
+4. Deploy.
 
-This project uses [TanStack Router](https://tanstack.com/router) with file-based routing. Routes are managed as files in `src/routes`.
+Vercel runs the build script and deploys Nitro output as Vercel Functions/static assets.
 
-### Adding A Route
+## Notes
 
-To add a new route to your application just add a new file in the `./src/routes` directory.
-
-TanStack will automatically generate the content of the route file for you.
-
-Now that you have two routes you can use a `Link` component to navigate between them.
-
-### Adding Links
-
-To use SPA (Single Page Application) navigation you will need to import the `Link` component from `@tanstack/react-router`.
-
-```tsx
-import { Link } from "@tanstack/react-router";
-```
-
-Then anywhere in your JSX you can use it like so:
-
-```tsx
-<Link to="/about">About</Link>
-```
-
-This will create a link that will navigate to the `/about` route.
-
-More information on the `Link` component can be found in the [Link documentation](https://tanstack.com/router/v1/docs/framework/react/api/router/linkComponent).
-
-### Using A Layout
-
-In the File Based Routing setup the layout is located in `src/routes/__root.tsx`. Anything you add to the root route will appear in all the routes. The route content will appear in the JSX where you render `{children}` in the `shellComponent`.
-
-Here is an example layout that includes a header:
-
-```tsx
-import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
-
-export const Route = createRootRoute({
-  head: () => ({
-    meta: [
-      { charSet: 'utf-8' },
-      { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { title: 'My App' },
-    ],
-  }),
-  shellComponent: ({ children }) => (
-    <html lang="en">
-      <head>
-        <HeadContent />
-      </head>
-      <body>
-        <header>
-          <nav>
-            <Link to="/">Home</Link>
-            <Link to="/about">About</Link>
-          </nav>
-        </header>
-        {children}
-        <Scripts />
-      </body>
-    </html>
-  ),
-})
-```
-
-More information on layouts can be found in the [Layouts documentation](https://tanstack.com/router/latest/docs/framework/react/guide/routing-concepts#layouts).
-
-## Server Functions
-
-TanStack Start provides server functions that allow you to write server-side code that seamlessly integrates with your client components.
-
-```tsx
-import { createServerFn } from '@tanstack/react-start'
-
-const getServerTime = createServerFn({
-  method: 'GET',
-}).handler(async () => {
-  return new Date().toISOString()
-})
-
-// Use in a component
-function MyComponent() {
-  const [time, setTime] = useState('')
-  
-  useEffect(() => {
-    getServerTime().then(setTime)
-  }, [])
-  
-  return <div>Server time: {time}</div>
-}
-```
-
-## API Routes
-
-You can create API routes by using the `server` property in your route definitions:
-
-```tsx
-import { createFileRoute } from '@tanstack/react-router'
-import { json } from '@tanstack/react-start'
-
-export const Route = createFileRoute('/api/hello')({
-  server: {
-    handlers: {
-      GET: () => json({ message: 'Hello, World!' }),
-    },
-  },
-})
-```
-
-## Data Fetching
-
-There are multiple ways to fetch data in your application. You can use TanStack Query to fetch data from a server. But you can also use the `loader` functionality built into TanStack Router to load the data for a route before it's rendered.
-
-For example:
-
-```tsx
-import { createFileRoute } from '@tanstack/react-router'
-
-export const Route = createFileRoute('/people')({
-  loader: async () => {
-    const response = await fetch('https://swapi.dev/api/people')
-    return response.json()
-  },
-  component: PeopleComponent,
-})
-
-function PeopleComponent() {
-  const data = Route.useLoaderData()
-  return (
-    <ul>
-      {data.results.map((person) => (
-        <li key={person.name}>{person.name}</li>
-      ))}
-    </ul>
-  )
-}
-```
-
-Loaders simplify your data fetching logic dramatically. Check out more information in the [Loader documentation](https://tanstack.com/router/latest/docs/framework/react/guide/data-loading#loader-parameters).
-
-
-# Demo files
-
-Files prefixed with `demo` can be safely deleted. They are there to provide a starting point for you to play around with the features you've installed.
-
-
-# Learn More
-
-You can learn more about all of the offerings from TanStack in the [TanStack documentation](https://tanstack.com).
-
-For TanStack Start specific documentation, visit [TanStack Start](https://tanstack.com/start).
+- This app currently uses TMDB movie endpoints for search and discovery.
+- There is no test suite configured yet; use `bunx tsc --noEmit` and `bun run build` as basic verification.

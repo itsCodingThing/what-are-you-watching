@@ -99,14 +99,16 @@ const ExploreMovieResponse = z.object({
 	page: z.number(),
 	total_pages: z.number(),
 	total_results: z.number(),
-	results: z.array(
-		TmdbMovie.pick({
-			id: true,
-			title: true,
-			release_date: true,
-			poster_path: true,
-		}),
-	),
+	results: z
+		.array(
+			TmdbMovie.pick({
+				id: true,
+				title: true,
+				release_date: true,
+				poster_path: true,
+			}),
+		)
+		.default([]),
 });
 
 export async function upcomingMovies() {
