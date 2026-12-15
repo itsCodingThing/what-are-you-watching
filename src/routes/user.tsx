@@ -1,15 +1,17 @@
 import { useLiveQuery } from "@tanstack/react-db";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { fileOpen, fileSave } from "browser-fs-access";
+import { QRCodeCanvas } from "qrcode.react";
+import { toast } from "sonner";
+import { z } from "zod";
 import {
+	CloudSync,
 	DatabaseIcon,
 	DownloadIcon,
 	KeyRoundIcon,
 	SaveIcon,
 	UploadIcon,
-} from "lucide-react";
-import { toast } from "sonner";
-import { z } from "zod";
+} from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import {
 	Card,
@@ -214,6 +216,16 @@ function User() {
 							Backups are saved as JSON files. Importing a backup replaces the
 							watchlist currently stored in this browser.
 						</p>
+					</CardContent>
+				</Card>
+
+				<Card>
+					<CardHeader className="flex items-center gap-2">
+						<CloudSync className="size-5 text-kicker" />
+						<CardTitle>Sync Data</CardTitle>
+					</CardHeader>
+					<CardContent>
+						<QRCodeCanvas value="bps" />
 					</CardContent>
 				</Card>
 			</div>

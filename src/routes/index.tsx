@@ -28,7 +28,7 @@ function Index() {
 				<div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
 					<div>
 						<h1 className="display-title text-3xl font-bold text-foreground sm:text-4xl">
-							What are you watching?
+							What are you watching ?
 						</h1>
 						<p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">
 							Keep track of movies and shows you want to watch, are watching, or
