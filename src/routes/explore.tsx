@@ -6,7 +6,7 @@ import {
 	FilmIcon,
 	RefreshCwIcon,
 	TelescopeIcon,
-} from "lucide-react";
+} from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,25 +16,22 @@ import {
 	CarouselNext,
 	CarouselPrevious,
 } from "@/components/ui/carousel";
-import { exploreMovies } from "@/lib/tmdb";
+import {
+	popularMovies,
+	topRatedMovies,
+	trendingMovies,
+	upcomingMovies,
+} from "@/lib/tmdb";
 
 export const Route = createFileRoute("/explore")({
 	component: Explore,
 	ssr: false,
 });
 
-type ExploreData = Awaited<ReturnType<typeof exploreMovies>>;
-type ExploreMovie = ExploreData["trending"]["results"][number];
-
 const skeletonSections = ["one", "two", "three"] as const;
 const skeletonCards = ["one", "two", "three", "four", "five", "six"] as const;
 
 function Explore() {
-	const { data, isPending, isError, error, isFetching, refetch } = useQuery({
-		queryKey: ["explore-movies"],
-		queryFn: () => exploreMovies(),
-	});
-
 	return (
 		<main className="mx-auto w-full px-4 pb-10 pt-10 sm:w-[70dvw]">
 			<section className="mb-10">
@@ -58,190 +55,235 @@ function Explore() {
 					</Badge>
 				</div>
 			</section>
-			{isPending && <ExploreSkeleton />}
-			{isError && (
-				<ExploreError
-					message={error.message}
-					isRetrying={isFetching}
-					onRetry={() => {
-						refetch();
-					}}
-				/>
-			)}
-			{data && <ExploreContent data={data} />}
+			<TrendingSection />
+			<PopularSection />
+			<TopRatedSection />
+			<UpcomingSection />
 		</main>
 	);
 }
 
-function ExploreContent({ data }: { data: ExploreData }) {
-	const hasMovies = [
-		data.trending.results,
-		data.popular.results,
-		data.topRated.results,
-		data.upcoming.results,
-	].some((movies) => movies.length > 0);
+function TrendingSection() {
+	const { data, isPending, isError, isSuccess } = useQuery({
+		queryKey: ["trending-section"],
+		queryFn: () => trendingMovies(),
+	});
 
-	if (!hasMovies) {
-		return <ExploreEmpty />;
-	}
-
-	return (
-		<div className="flex flex-col gap-10 sm:gap-12">
-			<TrendingSection movies={data.trending.results} />
-			<PopularSection movies={data.popular.results} />
-			<TopRatedSection movies={data.topRated.results} />
-			<UpcomingSection movies={data.upcoming.results} />
-		</div>
-	);
-}
-
-function TrendingSection({ movies }: { movies: ExploreMovie[] }) {
-	if (movies.length === 0) {
+	if (isError) {
 		return null;
 	}
 
-	return (
-		<section aria-labelledby="explore-trending">
-			<div className="mb-4 flex items-end justify-between gap-3">
-				<div className="min-w-0">
-					<h2
-						id="explore-trending"
-						className="display-title text-xl font-semibold tracking-tight text-foreground sm:text-2xl"
-					>
-						Trending this week
-					</h2>
-					<p className="mt-1 text-xs leading-5 text-muted-foreground sm:text-sm">
-						The movies everyone is watching right now.
-					</p>
-				</div>
-				<div className="flex shrink-0 items-center gap-2">
-					<span className="text-[11px] text-muted-foreground sm:hidden">
-						Swipe &rarr;
-					</span>
-					<Badge
-						variant="secondary"
-						className="hidden rounded-full font-normal sm:inline-flex"
-					>
-						{movies.length} titles
-					</Badge>
-				</div>
-			</div>
+	if (isPending) {
+		return <ExploreSkeleton />;
+	}
 
-			<MovieCarousel movies={movies} showRank />
-		</section>
-	);
+	if (isSuccess) {
+		const movies = data.results;
+
+		if (movies.length === 0) {
+			return null;
+		}
+
+		return (
+			<section aria-labelledby="explore-trending" className="my-4">
+				<div className="mb-4 flex items-end justify-between gap-3">
+					<div className="min-w-0">
+						<h2
+							id="explore-trending"
+							className="display-title text-xl font-semibold tracking-tight text-foreground sm:text-2xl"
+						>
+							Trending this week
+						</h2>
+						<p className="mt-1 text-xs leading-5 text-muted-foreground sm:text-sm">
+							The movies everyone is watching right now.
+						</p>
+					</div>
+					<div className="flex shrink-0 items-center gap-2">
+						<span className="text-[11px] text-muted-foreground sm:hidden">
+							Swipe &rarr;
+						</span>
+						<Badge
+							variant="secondary"
+							className="hidden rounded-full font-normal sm:inline-flex"
+						>
+							{movies.length} titles
+						</Badge>
+					</div>
+				</div>
+
+				<MovieCarousel movies={movies} showRank />
+			</section>
+		);
+	}
 }
 
-function PopularSection({ movies }: { movies: ExploreMovie[] }) {
-	if (movies.length === 0) {
+function PopularSection() {
+	const { data, isPending, isError, isSuccess } = useQuery({
+		queryKey: ["popular-section"],
+		queryFn: () => popularMovies(),
+	});
+
+	if (isError) {
 		return null;
 	}
 
-	return (
-		<section aria-labelledby="explore-popular">
-			<div className="mb-4 flex items-end justify-between gap-3">
-				<div className="min-w-0">
-					<h2
-						id="explore-popular"
-						className="display-title text-xl font-semibold tracking-tight text-foreground sm:text-2xl"
-					>
-						Popular now
-					</h2>
-					<p className="mt-1 text-xs leading-5 text-muted-foreground sm:text-sm">
-						The titles getting the most attention today.
-					</p>
-				</div>
-				<div className="flex shrink-0 items-center gap-2">
-					<span className="text-[11px] text-muted-foreground sm:hidden">
-						Swipe &rarr;
-					</span>
-					<Badge
-						variant="secondary"
-						className="hidden rounded-full font-normal sm:inline-flex"
-					>
-						{movies.length} titles
-					</Badge>
-				</div>
-			</div>
+	if (isPending) {
+		return <ExploreSkeleton />;
+	}
 
-			<MovieCarousel movies={movies} />
-		</section>
-	);
+	if (isSuccess) {
+		const movies = data.results;
+		if (movies.length === 0) {
+			return null;
+		}
+
+		return (
+			<section aria-labelledby="explore-popular" className="my-4">
+				<div className="mb-4 flex items-end justify-between gap-3">
+					<div className="min-w-0">
+						<h2
+							id="explore-popular"
+							className="display-title text-xl font-semibold tracking-tight text-foreground sm:text-2xl"
+						>
+							Popular now
+						</h2>
+						<p className="mt-1 text-xs leading-5 text-muted-foreground sm:text-sm">
+							The titles getting the most attention today.
+						</p>
+					</div>
+					<div className="flex shrink-0 items-center gap-2">
+						<span className="text-[11px] text-muted-foreground sm:hidden">
+							Swipe &rarr;
+						</span>
+						<Badge
+							variant="secondary"
+							className="hidden rounded-full font-normal sm:inline-flex"
+						>
+							{movies.length} titles
+						</Badge>
+					</div>
+				</div>
+
+				<MovieCarousel movies={movies} />
+			</section>
+		);
+	}
 }
 
-function TopRatedSection({ movies }: { movies: ExploreMovie[] }) {
-	if (movies.length === 0) {
+function TopRatedSection() {
+	const { data, isPending, isError, isSuccess } = useQuery({
+		queryKey: ["top-rated-section"],
+		queryFn: () => topRatedMovies(),
+	});
+
+	if (isError) {
 		return null;
 	}
 
-	return (
-		<section aria-labelledby="explore-top-rated">
-			<div className="mb-4 flex items-end justify-between gap-3">
-				<div className="min-w-0">
-					<h2
-						id="explore-top-rated"
-						className="display-title text-xl font-semibold tracking-tight text-foreground sm:text-2xl"
-					>
-						Top rated
-					</h2>
-					<p className="mt-1 text-xs leading-5 text-muted-foreground sm:text-sm">
-						Highly rated movies worth adding to your list.
-					</p>
-				</div>
-				<div className="flex shrink-0 items-center gap-2">
-					<span className="text-[11px] text-muted-foreground sm:hidden">
-						Swipe &rarr;
-					</span>
-					<Badge
-						variant="secondary"
-						className="hidden rounded-full font-normal sm:inline-flex"
-					>
-						{movies.length} titles
-					</Badge>
-				</div>
-			</div>
+	if (isPending) {
+		return <ExploreSkeleton />;
+	}
 
-			<MovieCarousel movies={movies} />
-		</section>
-	);
+	if (isSuccess) {
+		const movies = data.results;
+
+		if (movies.length === 0) {
+			return null;
+		}
+
+		return (
+			<section aria-labelledby="explore-top-rated" className="my-4">
+				<div className="mb-4 flex items-end justify-between gap-3">
+					<div className="min-w-0">
+						<h2
+							id="explore-top-rated"
+							className="display-title text-xl font-semibold tracking-tight text-foreground sm:text-2xl"
+						>
+							Top rated
+						</h2>
+						<p className="mt-1 text-xs leading-5 text-muted-foreground sm:text-sm">
+							Highly rated movies worth adding to your list.
+						</p>
+					</div>
+					<div className="flex shrink-0 items-center gap-2">
+						<span className="text-[11px] text-muted-foreground sm:hidden">
+							Swipe &rarr;
+						</span>
+						<Badge
+							variant="secondary"
+							className="hidden rounded-full font-normal sm:inline-flex"
+						>
+							{movies.length} titles
+						</Badge>
+					</div>
+				</div>
+
+				<MovieCarousel movies={movies} />
+			</section>
+		);
+	}
 }
 
-function UpcomingSection({ movies }: { movies: ExploreMovie[] }) {
-	if (movies.length === 0) {
+function UpcomingSection() {
+	const { data, isPending, isError, isSuccess } = useQuery({
+		queryKey: ["upcoming-section"],
+		queryFn: () => upcomingMovies(),
+	});
+
+	if (isError) {
 		return null;
 	}
 
-	return (
-		<section aria-labelledby="explore-upcoming">
-			<div className="mb-4 flex items-end justify-between gap-3">
-				<div className="min-w-0">
-					<h2
-						id="explore-upcoming"
-						className="display-title text-xl font-semibold tracking-tight text-foreground sm:text-2xl"
-					>
-						Coming soon
-					</h2>
-					<p className="mt-1 text-xs leading-5 text-muted-foreground sm:text-sm">
-						Upcoming releases to keep an eye on.
-					</p>
-				</div>
-				<div className="flex shrink-0 items-center gap-2">
-					<span className="text-[11px] text-muted-foreground sm:hidden">
-						Swipe &rarr;
-					</span>
-					<Badge
-						variant="secondary"
-						className="hidden rounded-full font-normal sm:inline-flex"
-					>
-						{movies.length} titles
-					</Badge>
-				</div>
-			</div>
+	if (isPending) {
+		return <ExploreSkeleton />;
+	}
 
-			<MovieCarousel movies={movies} />
-		</section>
-	);
+	if (isSuccess) {
+		const movies = data.results;
+
+		if (movies.length === 0) {
+			return null;
+		}
+
+		return (
+			<section aria-labelledby="explore-upcoming" className="my-4">
+				<div className="mb-4 flex items-end justify-between gap-3">
+					<div className="min-w-0">
+						<h2
+							id="explore-upcoming"
+							className="display-title text-xl font-semibold tracking-tight text-foreground sm:text-2xl"
+						>
+							Coming soon
+						</h2>
+						<p className="mt-1 text-xs leading-5 text-muted-foreground sm:text-sm">
+							Upcoming releases to keep an eye on.
+						</p>
+					</div>
+					<div className="flex shrink-0 items-center gap-2">
+						<span className="text-[11px] text-muted-foreground sm:hidden">
+							Swipe &rarr;
+						</span>
+						<Badge
+							variant="secondary"
+							className="hidden rounded-full font-normal sm:inline-flex"
+						>
+							{movies.length} titles
+						</Badge>
+					</div>
+				</div>
+
+				<MovieCarousel movies={movies} />
+			</section>
+		);
+	}
 }
+
+type ExploreMovie = {
+	id: number;
+	title: string;
+	release_date: string;
+	poster_path: string;
+};
 
 function MovieCarousel({
 	movies,
@@ -253,65 +295,62 @@ function MovieCarousel({
 	return (
 		<Carousel opts={{ align: "start" }}>
 			<CarouselContent className="-ml-3 sm:-ml-4">
-				{movies.map((movie, index) => (
-					<CarouselItem
-						key={movie.id}
-						className="basis-32 pl-3 sm:basis-40 sm:pl-4"
-					>
-						<MovieCard movie={movie} rank={showRank ? index + 1 : undefined} />
-					</CarouselItem>
-				))}
+				{movies.map((movie, index) => {
+					const rank = showRank ? index + 1 : undefined;
+					const year = movie.release_date?.slice(0, 4);
+
+					return (
+						<CarouselItem
+							key={movie.id}
+							className="basis-32 pl-3 sm:basis-40 sm:pl-4"
+						>
+							<Link
+								to="/watch/$id"
+								params={{ id: movie.id.toString() }}
+								aria-label={`${movie.title}${year ? ` (${year})` : ""}`}
+								className="group block rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+							>
+								<div className="relative aspect-2/3 overflow-hidden rounded-xl border border-border bg-muted shadow-soft transition-shadow duration-200 group-hover:shadow-lift">
+									{movie.poster_path ? (
+										<Image
+											src={movie.poster_path}
+											alt={`${movie.title} poster`}
+											className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+											width={160}
+											height={240}
+											loading="lazy"
+										/>
+									) : (
+										<div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[linear-gradient(135deg,var(--hero-a),var(--hero-b))] p-3 text-center text-[11px] text-muted-foreground">
+											<FilmIcon className="size-6" aria-hidden="true" />
+											<span>No poster</span>
+										</div>
+									)}
+
+									{rank !== undefined ? (
+										<span className="absolute left-2 top-2 inline-flex size-6 items-center justify-center rounded-full border border-white/25 bg-black/65 text-[11px] font-semibold text-primary shadow-sm backdrop-blur-sm">
+											{rank}
+										</span>
+									) : null}
+
+									<span className="absolute inset-x-0 bottom-0 hidden bg-[linear-gradient(180deg,transparent,rgba(0,0,0,0.8))] px-3 pb-3 pt-8 text-xs font-medium text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100 sm:block">
+										View details
+									</span>
+								</div>
+								<p className="mt-2 line-clamp-2 text-sm font-medium leading-5 text-foreground transition-colors group-hover:text-primary">
+									{movie.title}
+								</p>
+								<p className="mt-0.5 text-xs text-muted-foreground">
+									{year || "Release TBA"}
+								</p>
+							</Link>
+						</CarouselItem>
+					);
+				})}
 			</CarouselContent>
 			<CarouselPrevious className="hidden sm:inline-flex" />
 			<CarouselNext className="hidden sm:inline-flex" />
 		</Carousel>
-	);
-}
-
-function MovieCard({ movie, rank }: { movie: ExploreMovie; rank?: number }) {
-	const year = movie.release_date?.slice(0, 4);
-
-	return (
-		<Link
-			to="/watch/$id"
-			params={{ id: movie.id.toString() }}
-			aria-label={`${movie.title}${year ? ` (${year})` : ""}`}
-			className="group block rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-		>
-			<div className="relative aspect-2/3 overflow-hidden rounded-xl border border-border bg-muted shadow-soft transition-shadow duration-200 group-hover:shadow-lift">
-				{movie.poster_path ? (
-					<Image
-						src={movie.poster_path}
-						alt={`${movie.title} poster`}
-						className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-						width={160}
-						height={240}
-						loading="lazy"
-					/>
-				) : (
-					<div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[linear-gradient(135deg,var(--hero-a),var(--hero-b))] p-3 text-center text-[11px] text-muted-foreground">
-						<FilmIcon className="size-6" aria-hidden="true" />
-						<span>No poster</span>
-					</div>
-				)}
-
-				{rank !== undefined ? (
-					<span className="absolute left-2 top-2 inline-flex size-6 items-center justify-center rounded-full border border-white/25 bg-black/65 text-[11px] font-semibold text-primary shadow-sm backdrop-blur-sm">
-						{rank}
-					</span>
-				) : null}
-
-				<span className="absolute inset-x-0 bottom-0 hidden bg-[linear-gradient(180deg,transparent,rgba(0,0,0,0.8))] px-3 pb-3 pt-8 text-xs font-medium text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100 sm:block">
-					View details
-				</span>
-			</div>
-			<p className="mt-2 line-clamp-2 text-sm font-medium leading-5 text-foreground transition-colors group-hover:text-primary">
-				{movie.title}
-			</p>
-			<p className="mt-0.5 text-xs text-muted-foreground">
-				{year || "Release TBA"}
-			</p>
-		</Link>
 	);
 }
 

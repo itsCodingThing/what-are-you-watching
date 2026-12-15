@@ -109,21 +109,40 @@ const ExploreMovieResponse = z.object({
 	),
 });
 
-export async function exploreMovies() {
+export async function upcomingMovies() {
 	const upcomingMovies =
 		await tmdbApi("/3/movie/upcoming").json(ExploreMovieResponse);
+
+	return upcomingMovies;
+}
+
+export async function popularMovies() {
 	const popularMovies =
 		await tmdbApi("/3/movie/popular").json(ExploreMovieResponse);
+
+	return popularMovies;
+}
+
+export async function trendingMovies() {
 	const trendingMovies = await tmdbApi("/3/trending/movie/week").json(
 		ExploreMovieResponse,
 	);
+
+	return trendingMovies;
+}
+
+export async function topRatedMovies() {
 	const topRatedMovies =
 		await tmdbApi("/3/movie/top_rated").json(ExploreMovieResponse);
 
+	return topRatedMovies;
+}
+
+export async function exploreMovies() {
 	return {
-		upcoming: upcomingMovies,
-		popular: popularMovies,
-		trending: trendingMovies,
-		topRated: topRatedMovies,
+		upcoming: await upcomingMovies(),
+		popular: await popularMovies(),
+		trending: await trendingMovies(),
+		topRated: await topRatedMovies(),
 	};
 }

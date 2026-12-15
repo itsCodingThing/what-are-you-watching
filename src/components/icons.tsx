@@ -1,10 +1,12 @@
 export {
+	CircleAlertIcon,
 	CloudSync,
 	DatabaseIcon,
 	DownloadIcon,
 	FilmIcon,
 	KeyRoundIcon,
 	MenuIcon,
+	RefreshCwIcon,
 	SaveIcon,
 	SearchIcon,
 	SettingsIcon,
