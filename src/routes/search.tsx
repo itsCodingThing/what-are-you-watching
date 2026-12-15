@@ -132,11 +132,11 @@ function SearchMovie({ query }: { query: string }) {
 		);
 	}
 
-	if (isSuccess && data.results.length === 0) {
-		return <SearchNoResults query={query} />;
-	}
+	if (isSuccess) {
+		if (data.results.length === 0) {
+			return <SearchNoResults query={query} />;
+		}
 
-	if (isSuccess && data.results.length > 0) {
 		return (
 			<>
 				<section>
@@ -205,20 +205,14 @@ function ResultItem(result: ResultItemProps) {
 	return (
 		<Item key={result.id} variant="outline" size="sm" className="bg-card/70">
 			<ItemMedia variant="image" className="h-20 w-14 rounded-md bg-muted">
-				{result.poster_path ? (
-					<Image
-						src={result.poster_path}
-						alt={`${result.title} poster`}
-						className="h-full w-full object-cover"
-						width={56}
-						height={80}
-						loading="lazy"
-					/>
-				) : (
-					<div className="flex h-full w-full items-center justify-center text-[10px] text-muted-foreground">
-						No image
-					</div>
-				)}
+				<Image
+					src={result.poster_path}
+					alt={`${result.title} poster`}
+					className="h-full w-full object-cover"
+					width={56}
+					height={80}
+					loading="lazy"
+				/>
 			</ItemMedia>
 			<ItemContent className="min-w-0">
 				<div className="flex flex-wrap items-center gap-x-2 gap-y-1">

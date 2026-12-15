@@ -29,6 +29,7 @@
     "@tanstack/react-start": "1.170.0",
     "@tanstack/react-store": "0.11.4",
     "@tanstack/store": "0.11.3",
+    "@unpic/placeholder": "^0.1.2",
     "@unpic/react": "^1.0.2",
     "browser-fs-access": "^0.39.0",
     "class-variance-authority": "^0.7.1",
